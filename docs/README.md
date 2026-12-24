@@ -1,13 +1,13 @@
 # Keyvora | Prototype review
 
-**Next decision** · Review the [Phase 5 Neon and API results](../evidence/phase5/README.md) and decide whether to authorize Phase 6.
+**Next decision** · Review the [Phase 6 interface and receipt walkthrough](../evidence/phase6/README.md) and decide whether to authorize Phase 7.
 **Version** · 0.2 for review · 24 December 2026 · Stellar Hacks Full Orbit
 
 Keyvora lets a Stellar testnet account holder prove control of a post-quantum signing key while the account is accessible. A separate vault uses that record to decide whether to accept a later claim. The next product question is whether a wallet or issuer would rely on this evidence.
 
 **Implementation is paused for review.** Each phase needs passing tests, a review of the evidence and explicit permission to start the next phase. The [review log](14-phase-reviews.md) records these decisions.
 
-The [December 23 PRD](../Keyvora%20PRD%20%E2%80%94%20Verified%20Post-Quantum%20Key%20Registry%20for%20Stellar.md) provides background. Its project name has been updated. For scope, signing format and delivery order, use chapters 04, 07 and 12 respectively wherever the earlier draft differs.
+The documentation chapters below supersede the earlier December 23 draft PRD. For scope, signing format and delivery order, use chapters 04, 07 and 12 respectively.
 
 ## Reading guide
 
@@ -18,6 +18,7 @@ The [December 23 PRD](../Keyvora%20PRD%20%E2%80%94%20Verified%20Post-Quantum%20K
 | Who would adopt this and how do we find out? | [03 · Market validation](03-market.md) |
 | What exactly goes into the prototype? | [04 · Requirements and scope](04-requirements.md) |
 | What will owners, integrators and judges see? | [05 · Experience and demo](05-experience.md) |
+| How will the animated sphere lead into the recovery drill? | [Motion study and UI design](design.md) |
 | How do the pieces fit together? | [06 · Architecture and stack](06-architecture.md) |
 | How does a record become usable evidence? | [07 · Registry and drill design](07-contracts.md) |
 | What lives in Neon and how is it read? | [08 · Data and interfaces](08-data.md) |
