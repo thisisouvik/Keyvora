@@ -1,0 +1,254 @@
+{
+  "network": "Stellar testnet",
+  "registry": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "unit": "stroops of test XLM",
+  "amount": "10000000",
+  "accounts": {
+    "operator": "GBWEWUCAW73PTHHYQCP2QZ7ZFRNLLMGXFVZ2FBNSO43XRDQKKQ2KXDVE",
+    "early": "GAMZGOW7IHNFFJQHNWVRCP6LIUAR2IRVX6S3BEGQSFH322MCIP2WDIXO",
+    "missing": "GCTGGLAC3W45BFWHN73WUUSTTZ5LXO2GIHRCUYHCZRGNGJZPDBA6RYHG",
+    "late": "GCGGS4MDFX47PKDOSGQXBIB74IJZMFFOPMZOJVJ4M74WSD6A3DEVK2V7",
+    "destination": "GCQF5H5NAD3WIMSZZDO2TONPT3ZNWQ6467P4YNJM2DFNPPX3H4AU527A"
+  },
+  "wasmHash": "b8ffd0cba70c43a3303127fdadfce6d45351b03ddf7ca8c8fc46d6d535d649dd",
+  "transactions": {
+    "funding": {
+      "hash": "54f3b1f851f90eda78fb8b419ff47ee853ef556b290518d5ac20b83322562c73",
+      "ledger": 6417669,
+      "confirmedMs": 4401,
+      "txBytes": 368,
+      "feeCharged": "400",
+      "feeBid": "4000"
+    },
+    "upload": {
+      "hash": "c147d14db84461453532d50b2664ffe700e66c905102ae213cbbc2fe282d6197",
+      "ledger": 6417670,
+      "confirmedMs": 4605,
+      "txBytes": 8516,
+      "feeCharged": "21861",
+      "feeBid": "28716",
+      "minResourceFee": "27716",
+      "instructions": 8349279,
+      "diskReadBytes": 0,
+      "writeBytes": 0
+    },
+    "deploy": {
+      "hash": "9bd19c2cff2cabc531169cc61bdc4b80d22988cfc2c4da6bbff8befc30f78455",
+      "ledger": 6417671,
+      "confirmedMs": 4708,
+      "txBytes": 784,
+      "feeCharged": "39701",
+      "feeBid": "50743",
+      "minResourceFee": "49743",
+      "instructions": 1010503,
+      "diskReadBytes": 0,
+      "writeBytes": 352
+    },
+    "ordinaryDeposit": {
+      "hash": "66a2f489d47f13d6c0a91de89031410307913cc62684754fc8dc326b566154c8",
+      "ledger": 6417672,
+      "confirmedMs": 1749,
+      "txBytes": 956,
+      "feeCharged": "127861",
+      "feeBid": "151356",
+      "minResourceFee": "150356",
+      "instructions": 849460,
+      "diskReadBytes": 144,
+      "writeBytes": 944
+    },
+    "ordinaryWithdrawal": {
+      "hash": "5b037771107b48a7c15f41512f388975a3401db18b0001a92a0091135bbb5562",
+      "ledger": 6417673,
+      "confirmedMs": 3173,
+      "txBytes": 688,
+      "feeCharged": "12099",
+      "feeBid": "18525",
+      "minResourceFee": "17525",
+      "instructions": 843386,
+      "diskReadBytes": 144,
+      "writeBytes": 632
+    },
+    "earlyBind": {
+      "hash": "2f9209cd885e6cc44456f066d60d878277d45d1e9a455fb530d10f8b7a0f005b",
+      "ledger": 6417674,
+      "confirmedMs": 2964,
+      "txBytes": 656,
+      "feeCharged": "138058",
+      "feeBid": "163911",
+      "minResourceFee": "162911",
+      "instructions": 706044,
+      "diskReadBytes": 0,
+      "writeBytes": 316
+    },
+    "earlyActivate": {
+      "hash": "2aca723bccd2f86648fea4a537819feca45618a6541f616d742c00c2b38de715",
+      "ledger": 6417675,
+      "confirmedMs": 3359,
+      "txBytes": 5756,
+      "feeCharged": "42452",
+      "feeBid": "52696",
+      "minResourceFee": "51696",
+      "instructions": 3693568,
+      "diskReadBytes": 0,
+      "writeBytes": 376
+    },
+    "missingDeposit": {
+      "hash": "e15241a1c51402ca2a7e33208da2e94fcdb6eb148a949c75d79e7a8effc270aa",
+      "ledger": 6417676,
+      "confirmedMs": 3269,
+      "txBytes": 956,
+      "feeCharged": "33264",
+      "feeBid": "42569",
+      "minResourceFee": "41569",
+      "instructions": 872132,
+      "diskReadBytes": 144,
+      "writeBytes": 944
+    },
+    "lateDeposit": {
+      "hash": "4ee203ecd1099efa812e02976aaab1b406b2ac65aea89e35ca6582476e16c798",
+      "ledger": 6417677,
+      "confirmedMs": 4502,
+      "txBytes": 956,
+      "feeCharged": "33264",
+      "feeBid": "42569",
+      "minResourceFee": "41569",
+      "instructions": 872132,
+      "diskReadBytes": 144,
+      "writeBytes": 944
+    },
+    "earlyDeposit": {
+      "hash": "62a9308d26b4dc1f08c1c99028ebca0f66ea67986f6d394d2d4fd183b5fbd14d",
+      "ledger": 6417678,
+      "confirmedMs": 4608,
+      "txBytes": 956,
+      "feeCharged": "33264",
+      "feeBid": "42569",
+      "minResourceFee": "41569",
+      "instructions": 872132,
+      "diskReadBytes": 144,
+      "writeBytes": 944
+    },
+    "freeze": {
+      "hash": "b30cdbfe003f6236bb5615a0e3c89cda402cb189caef6e881319cf646a8c1fb1",
+      "ledger": 6417679,
+      "confirmedMs": 1757,
+      "txBytes": 408,
+      "feeCharged": "3830",
+      "feeBid": "9633",
+      "minResourceFee": "8633",
+      "instructions": 602969,
+      "diskReadBytes": 0,
+      "writeBytes": 356
+    },
+    "lateBind": {
+      "hash": "8d55dcaa9f7d0be0a46ad3b4b2522b1566e76939424f5d05712e3b6e96f6ab0b",
+      "ledger": 6417680,
+      "confirmedMs": 4565,
+      "txBytes": 656,
+      "feeCharged": "138058",
+      "feeBid": "163911",
+      "minResourceFee": "162911",
+      "instructions": 706044,
+      "diskReadBytes": 0,
+      "writeBytes": 316
+    },
+    "lateActivate": {
+      "hash": "d6cbd5019c6479a13ad91f582292e1802fcefc1c98a230d1933d90d43a06f1cb",
+      "ledger": 6417681,
+      "confirmedMs": 4688,
+      "txBytes": 5756,
+      "feeCharged": "42452",
+      "feeBid": "52696",
+      "minResourceFee": "51696",
+      "instructions": 3693568,
+      "diskReadBytes": 0,
+      "writeBytes": 376
+    },
+    "claim": {
+      "hash": "5b308534513089766b3d4f226e46459825f7185378e29eb4ac970211f26b9b91",
+      "ledger": 6417683,
+      "confirmedMs": 4738,
+      "txBytes": 6108,
+      "feeCharged": "24975",
+      "feeBid": "32013",
+      "minResourceFee": "31013",
+      "instructions": 4385458,
+      "diskReadBytes": 144,
+      "writeBytes": 632
+    }
+  },
+  "rejected": {
+    "duplicateWithdrawal": {
+      "ledger": 6417673,
+      "error": "HostError: Error(Contract, #4)"
+    },
+    "unauthorizedFreeze": {
+      "ledger": 6417678,
+      "error": "HostError: Error(Auth, InvalidAction)"
+    },
+    "withdrawAfterCutoff": {
+      "ledger": 6417681,
+      "error": "HostError: Error(Contract, #2)"
+    },
+    "repeatFreeze": {
+      "ledger": 6417681,
+      "error": "HostError: Error(Contract, #2)"
+    },
+    "depositAfterCutoff": {
+      "ledger": 6417681,
+      "error": "HostError: Error(Contract, #2)"
+    },
+    "changedDestination": {
+      "ledger": 6417681,
+      "error": "HostError: Error(Crypto, InvalidInput)"
+    },
+    "missing": {
+      "ledger": 6417681,
+      "error": "HostError: Error(Contract, #6)"
+    },
+    "late": {
+      "ledger": 6417681,
+      "error": "HostError: Error(Contract, #7)"
+    },
+    "replay": {
+      "ledger": 6417683,
+      "error": "HostError: Error(Contract, #4)"
+    }
+  },
+  "drill": "CD3HMCHKC4QOL5ROYYDUXLE45UNYCK766CHTWGVSJA3ZFZDGLQU5JNPG",
+  "ordinary": {
+    "id": "1",
+    "before": "289872139",
+    "after": "299860040",
+    "fee": "12099"
+  },
+  "vaults": {
+    "early": "4",
+    "missing": "2",
+    "late": "3"
+  },
+  "cutoff": 6417679,
+  "seals": {
+    "early": 6417675,
+    "missing": null,
+    "late": 6417681
+  },
+  "before": {
+    "vault": "30000000",
+    "recipient": "300000000"
+  },
+  "afterDenials": {
+    "vault": "30000000",
+    "recipient": "300000000"
+  },
+  "afterClaim": {
+    "vault": "20000000",
+    "recipient": "310000000"
+  },
+  "afterReplay": {
+    "vault": "20000000",
+    "recipient": "310000000"
+  },
+  "verified": true
+}
