@@ -1,0 +1,218 @@
+{
+  "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+  "sponsor": "GB4NCBI2A4GYAEXTHV6SHJNQP4VQTEKMN2Y4Z2QOCY3YU43UJF6XVR63",
+  "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+  "rejections": [
+    {
+      "label": "missing",
+      "ledger": 6417557,
+      "error": "HostError: Error(Contract, #2)"
+    },
+    {
+      "label": "wrong owner",
+      "ledger": 6417558,
+      "error": "HostError: Error(Auth, InvalidAction)"
+    },
+    {
+      "label": "stale proof",
+      "ledger": 6417562,
+      "error": "HostError: Error(Crypto, InvalidInput)"
+    },
+    {
+      "label": "wrong key",
+      "ledger": 6417565,
+      "error": "HostError: Error(Contract, #4)"
+    },
+    {
+      "label": "second activation",
+      "ledger": 6417568,
+      "error": "HostError: Error(Contract, #3)"
+    },
+    {
+      "label": "sealed overwrite",
+      "ledger": 6417568,
+      "error": "HostError: Error(Contract, #3)"
+    }
+  ],
+  "bind": {
+    "network": "Stellar testnet",
+    "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+    "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "payer": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "command": "bind",
+    "receipt": {
+      "hash": "106e55c6507e1ac5eaa424eb38b9a039dd65321d72bd1125c02ff99fe1dd1999",
+      "ledger": 6417560,
+      "feeStroops": "138058"
+    },
+    "record": {
+      "commitment": "24d3cd6e0ed41247561af3204ffc8ec9f43e2738ad4eb8efdc622613850d4b19",
+      "nonce": "1",
+      "bound": {
+        "ledger": 6417560,
+        "time": "1798111459"
+      },
+      "sealed": null
+    },
+    "ledger": 6417560,
+    "event": {
+      "id": "0027563210320175104-0000000000",
+      "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+      "kind": "bound",
+      "record": {
+        "commitment": "24d3cd6e0ed41247561af3204ffc8ec9f43e2738ad4eb8efdc622613850d4b19",
+        "nonce": "1",
+        "bound": {
+          "ledger": 6417560,
+          "time": "1798111459"
+        },
+        "sealed": null
+      }
+    },
+    "liveUntilLedger": 6935960
+  },
+  "sameKey": {
+    "network": "Stellar testnet",
+    "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+    "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "payer": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "command": "bind",
+    "receipt": {
+      "hash": "8c8b5a59a4d0165c8c3c5698084005e2723c8aba2968ebb2d5a1cc0af7f6659a",
+      "ledger": 6417562,
+      "feeStroops": "5132"
+    },
+    "record": {
+      "commitment": "24d3cd6e0ed41247561af3204ffc8ec9f43e2738ad4eb8efdc622613850d4b19",
+      "nonce": "2",
+      "bound": {
+        "ledger": 6417562,
+        "time": "1798111469"
+      },
+      "sealed": null
+    },
+    "ledger": 6417562,
+    "event": {
+      "id": "0027563218910195712-0000000000",
+      "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+      "kind": "bound",
+      "record": {
+        "commitment": "24d3cd6e0ed41247561af3204ffc8ec9f43e2738ad4eb8efdc622613850d4b19",
+        "nonce": "2",
+        "bound": {
+          "ledger": 6417562,
+          "time": "1798111469"
+        },
+        "sealed": null
+      }
+    },
+    "liveUntilLedger": 6935960
+  },
+  "replacement": {
+    "network": "Stellar testnet",
+    "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+    "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "payer": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "command": "bind",
+    "receipt": {
+      "hash": "383ac7ca81c3d5c1cf6be3baf16ef32f44e193d0f7debccf6046eb06e6a28144",
+      "ledger": 6417565,
+      "feeStroops": "5132"
+    },
+    "record": {
+      "commitment": "625a849e31436ab32bf17f84aa26ea81a2554371c9eb04daf39200289a3d87b5",
+      "nonce": "3",
+      "bound": {
+        "ledger": 6417565,
+        "time": "1798111484"
+      },
+      "sealed": null
+    },
+    "ledger": 6417565,
+    "event": {
+      "id": "0027563231795126272-0000000000",
+      "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+      "kind": "bound",
+      "record": {
+        "commitment": "625a849e31436ab32bf17f84aa26ea81a2554371c9eb04daf39200289a3d87b5",
+        "nonce": "3",
+        "bound": {
+          "ledger": 6417565,
+          "time": "1798111484"
+        },
+        "sealed": null
+      }
+    },
+    "liveUntilLedger": 6935960
+  },
+  "activation": {
+    "network": "Stellar testnet",
+    "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+    "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "payer": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "command": "activate",
+    "receipt": {
+      "hash": "4eb2b78cfd209c84d84d01faf1e01f7d7e78fd578ee206c990f53db2e3fe9938",
+      "ledger": 6417568,
+      "feeStroops": "42452"
+    },
+    "record": {
+      "commitment": "625a849e31436ab32bf17f84aa26ea81a2554371c9eb04daf39200289a3d87b5",
+      "nonce": "3",
+      "bound": {
+        "ledger": 6417565,
+        "time": "1798111484"
+      },
+      "sealed": {
+        "ledger": 6417568,
+        "time": "1798111499"
+      }
+    },
+    "ledger": 6417568,
+    "event": {
+      "id": "0027563244680003584-0000000000",
+      "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+      "kind": "sealed",
+      "record": {
+        "commitment": "625a849e31436ab32bf17f84aa26ea81a2554371c9eb04daf39200289a3d87b5",
+        "nonce": "3",
+        "bound": {
+          "ledger": 6417565,
+          "time": "1798111484"
+        },
+        "sealed": {
+          "ledger": 6417568,
+          "time": "1798111499"
+        }
+      }
+    },
+    "liveUntilLedger": 6935960
+  },
+  "renewal": {
+    "network": "Stellar testnet",
+    "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY",
+    "owner": "GAFGILURFATB45YQNU4RCDHJH4QHAIYERLQB3AYYNZRW26WKJVEJRC4M",
+    "payer": "GB4NCBI2A4GYAEXTHV6SHJNQP4VQTEKMN2Y4Z2QOCY3YU43UJF6XVR63",
+    "command": "bump",
+    "receipt": {
+      "hash": "bcd8e301148e39df6b3570b19f2d9e0a3438dadf167b0e4a9b72a47fd2a04da4",
+      "ledger": 6417570,
+      "feeStroops": "7234"
+    },
+    "record": {
+      "commitment": "625a849e31436ab32bf17f84aa26ea81a2554371c9eb04daf39200289a3d87b5",
+      "nonce": "3",
+      "bound": {
+        "ledger": 6417565,
+        "time": "1798111484"
+      },
+      "sealed": {
+        "ledger": 6417568,
+        "time": "1798111499"
+      }
+    },
+    "ledger": 6417570,
+    "event": null,
+    "liveUntilLedger": 6935970
+  }
+}

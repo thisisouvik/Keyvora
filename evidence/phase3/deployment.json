@@ -1,0 +1,31 @@
+{
+  "network": "Stellar testnet",
+  "protocol": 30,
+  "wasmHash": "1674ac871377cd489075cf95fbace293ae8a668c9e68549650c07bcd8f12572d",
+  "source": "GACOIUSILO65HYOTX3F4ZNORSKUOLRWJQZWXCEOTRUXX4XE4RTNW6ZLZ",
+  "upload": {
+    "hash": "b8b895a401d096a2a8160dc9569cbc607a778e8ef95f587ee782595c0e647454",
+    "ledger": 6416400,
+    "confirmedMs": 3502,
+    "txBytes": 6760,
+    "feeCharged": "6128986",
+    "feeBid": "7051569",
+    "minResourceFee": "7050569",
+    "instructions": 6581739,
+    "diskReadBytes": 0,
+    "writeBytes": 6612
+  },
+  "deploy": {
+    "hash": "7a41bb87b1f51edf7ab9c89960ddc7e9575e5a738fa4160e4749f759354a87f5",
+    "ledger": 6416401,
+    "confirmedMs": 3271,
+    "txBytes": 536,
+    "feeCharged": "14925",
+    "feeBid": "22351",
+    "minResourceFee": "21351",
+    "instructions": 949732,
+    "diskReadBytes": 0,
+    "writeBytes": 104
+  },
+  "contract": "CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY"
+}
