@@ -1,0 +1,16 @@
+target/
+test_snapshots/
+.env*
+!.env.example
+.vercel/
+node_modules/
+.stellar/
+.keyvora/
+*.pem
+*.key
+*.log
+.tools/
+.next/
+*.tsbuildinfo
+.phase1-check/
+next-env.d.ts

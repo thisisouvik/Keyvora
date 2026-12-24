@@ -1,0 +1,30 @@
+{
+  "name": "keyvora",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "24.19.x"
+  },
+  "packageManager": "npm@11.17.0",
+  "scripts": {
+    "build": "npm run build -w @keyvora/web",
+    "dev": "npm run dev -w @keyvora/web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",
+    "lint": "biome lint apps/web/app apps/cli/src packages/sdk/src db",
+    "cli": "node apps/cli/src/index.ts",
+    "drill": "node scripts/drill.mjs",
+    "test": "node --test packages/sdk/test/*.test.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mjs",
+    "db:import": "node --env-file-if-exists=.env.local db/import.mjs",
+    "db:verify": "node --env-file-if-exists=.env.local db/verify.mjs",
+    "test:api": "node --env-file-if-exists=.env.local db/api-test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@biomejs/biome": "2.3.11",
+    "@types/node": "24.19.2"
+  }
+}
