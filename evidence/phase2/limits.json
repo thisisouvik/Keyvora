@@ -1,0 +1,9 @@
+{
+  "ledger": 6414391,
+  "instructions": 400000000,
+  "memoryBytes": 41943040,
+  "txBytes": 132096,
+  "diskReadBytes": 200000,
+  "writeBytes": 132096,
+  "throughLedger": 6414409
+}

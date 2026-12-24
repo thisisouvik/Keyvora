@@ -1,0 +1,91 @@
+{
+  "index": 4,
+  "owner": "GBQL23NSTKWJSZWVZLQ66C6NTLXSEJUQGEHDMPSGJET5SGXQUXDOPB6R",
+  "commitment": "5c7acd7693eb89104d36cfbf6378388e1cd1ae407cf61463979c1943367ba2b1",
+  "bind": {
+    "hash": "97c2d9d805d638550706fe36ddc831d480b9936370504937ffe2c188e4d362fd",
+    "ledger": 6414399,
+    "confirmedMs": 3214,
+    "txBytes": 656,
+    "feeCharged": "138058",
+    "feeBid": "163911",
+    "minResourceFee": "162911",
+    "instructions": 706032,
+    "diskReadBytes": 0,
+    "writeBytes": 316,
+    "metrics": {
+      "read_entry": 3,
+      "write_entry": 1,
+      "ledger_read_byte": 0,
+      "ledger_write_byte": 316,
+      "read_key_byte": 0,
+      "write_key_byte": 0,
+      "read_data_byte": 0,
+      "write_data_byte": 316,
+      "read_code_byte": 0,
+      "write_code_byte": 0,
+      "emit_event": 1,
+      "emit_event_byte": 572,
+      "cpu_insn": 651920,
+      "mem_byte": 1242245,
+      "invoke_time_nsecs": 292529,
+      "max_rw_key_byte": 88,
+      "max_rw_data_byte": 316,
+      "max_rw_code_byte": 0,
+      "max_emit_event_byte": 356
+    },
+    "charged": {
+      "total": "138058",
+      "inclusion": "100",
+      "resource": {
+        "total": "137958",
+        "nonRefundable": "3623",
+        "refundable": "134335",
+        "rent": "132938"
+      }
+    }
+  },
+  "activate": {
+    "hash": "49d43ed0ce6d93dc379f02783c955e69a2be11d2df8a7c23dfa2e210a9612162",
+    "ledger": 6414401,
+    "confirmedMs": 9253,
+    "txBytes": 5756,
+    "feeCharged": "42452",
+    "feeBid": "52696",
+    "minResourceFee": "51696",
+    "instructions": 3693555,
+    "diskReadBytes": 0,
+    "writeBytes": 376,
+    "metrics": {
+      "read_entry": 3,
+      "write_entry": 1,
+      "ledger_read_byte": 0,
+      "ledger_write_byte": 376,
+      "read_key_byte": 0,
+      "write_key_byte": 0,
+      "read_data_byte": 0,
+      "write_data_byte": 376,
+      "read_code_byte": 0,
+      "write_code_byte": 0,
+      "emit_event": 1,
+      "emit_event_byte": 692,
+      "cpu_insn": 3543369,
+      "mem_byte": 1319273,
+      "invoke_time_nsecs": 641791,
+      "max_rw_key_byte": 88,
+      "max_rw_data_byte": 376,
+      "max_rw_code_byte": 0,
+      "max_emit_event_byte": 416
+    },
+    "charged": {
+      "total": "42452",
+      "inclusion": "100",
+      "resource": {
+        "total": "42352",
+        "nonRefundable": "15662",
+        "refundable": "26690",
+        "rent": "25000"
+      }
+    }
+  }
+}
