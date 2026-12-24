@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-24T12:49:49.792Z",
+  "streams": [
+    {
+      "kind": "registry",
+      "through": 6418584,
+      "events": 13,
+      "replayed": 13,
+      "gap": false
+    },
+    {
+      "kind": "drill",
+      "through": 6418584,
+      "events": 7,
+      "replayed": 7,
+      "gap": false
+    }
+  ],
+  "accountsMatched": 5,
+  "tableAndIndexBytes": 114688,
+  "passed": [
+    "reader write denied",
+    "importer delete denied",
+    "retention and reset boundaries",
+    "transaction rollback",
+    "concurrent retry",
+    "duplicate replay",
+    "registry comparison"
+  ]
+}

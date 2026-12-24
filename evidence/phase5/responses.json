@@ -1,0 +1,90 @@
+{
+  "health": {
+    "network": "testnet",
+    "head": 6418600,
+    "degraded": false,
+    "streams": [
+      {
+        "contract": "[masked]",
+        "kind": "drill",
+        "indexedThrough": 6418584,
+        "lastObservedHead": 6418584,
+        "lastImport": "2026-12-24T12:49:45.437Z",
+        "gap": false
+      },
+      {
+        "contract": "[masked]",
+        "kind": "registry",
+        "indexedThrough": 6418584,
+        "lastObservedHead": 6418584,
+        "lastImport": "2026-12-24T12:49:42.037Z",
+        "gap": false
+      }
+    ]
+  },
+  "account": {
+    "network": "testnet",
+    "address": "[masked]",
+    "contract": "[masked]",
+    "kind": "registry",
+    "indexedThrough": 6418584,
+    "lastObservedHead": 6418584,
+    "lastImport": "2026-12-24T12:49:42.037Z",
+    "gap": false,
+    "status": "sealed",
+    "record": {
+      "id": "0027563704241410048-0000000000",
+      "kind": "sealed",
+      "ledger": 6417675,
+      "transaction": "[masked]",
+      "closedAt": "2026-12-24T11:33:54.000Z",
+      "revision": "1",
+      "commitment": "[masked]",
+      "details": {
+        "bound": {
+          "time": "1798112029",
+          "ledger": 6417674
+        },
+        "sealed": {
+          "time": "1798112034",
+          "ledger": 6417675
+        }
+      }
+    }
+  },
+  "history": {
+    "network": "testnet",
+    "address": "[masked]",
+    "contract": "[masked]",
+    "kind": "registry",
+    "indexedThrough": 6418584,
+    "lastObservedHead": 6418584,
+    "lastImport": "2026-12-24T12:49:42.037Z",
+    "gap": false,
+    "events": [
+      {
+        "id": "0027563704241410048-0000000000",
+        "kind": "sealed",
+        "ledger": 6417675,
+        "transaction": "[masked]",
+        "closedAt": "2026-12-24T11:33:54.000Z",
+        "revision": "1",
+        "commitment": "[masked]",
+        "details": {
+          "bound": {
+            "time": "1798112029",
+            "ledger": 6417674
+          },
+          "sealed": {
+            "time": "1798112034",
+            "ledger": 6417675
+          }
+        }
+      }
+    ],
+    "nextCursor": "0027563704241410048-0000000000"
+  },
+  "outage": {
+    "error": "history_unavailable"
+  }
+}
