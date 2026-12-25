@@ -1,0 +1,19 @@
+import { registry } from "@keyvora/sdk/registry";
+import Experience from "../experience";
+import { pages, type Section } from "../pages";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return Object.keys(pages).map((section) => ({ section }));
+}
+type Props = { params: Promise<{ section: Section }> };
+export async function generateMetadata({ params }: Props) {
+  const { section } = await params;
+  return { title: `${pages[section]} · Keyvora · Stellar testnet` };
+}
+export default async function SectionPage({ params }: Props) {
+  const { section } = await params;
+  return (
+    <Experience key={section} contract={registry.contract} section={section} />
+  );
+}

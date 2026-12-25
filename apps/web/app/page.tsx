@@ -1,4 +1,5 @@
-import { network } from "@keyvora/sdk";
+import Experience from "./experience";
+import { registry } from "@keyvora/sdk/registry";
 export default function Home() {
-  return <main><h1>Keyvora</h1><p>Post-quantum key registry for Stellar accounts</p><p>Network · {network.name}</p></main>;
+  return <Experience contract={registry.contract} />;
 }
