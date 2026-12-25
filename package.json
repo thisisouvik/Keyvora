@@ -19,12 +19,18 @@
     "test": "node --test packages/sdk/test/*.test.mjs",
     "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mjs",
     "db:import": "node --env-file-if-exists=.env.local db/import.mjs",
+    "db:watch": "node --env-file-if-exists=.env.local db/watch.mjs",
     "db:verify": "node --env-file-if-exists=.env.local db/verify.mjs",
-    "test:api": "node --env-file-if-exists=.env.local db/api-test.mjs"
+    "test:api": "node --env-file-if-exists=.env.local db/api-test.mjs",
+    "test:ui": "node scripts/phase6.mjs",
+    "test:enroll": "node scripts/phase7.mjs",
+    "test:history": "node scripts/history.mjs"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.3.11",
-    "@types/node": "24.19.2"
+    "@types/node": "24.19.2",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
   }
 }

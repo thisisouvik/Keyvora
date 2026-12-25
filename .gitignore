@@ -8,9 +8,12 @@ node_modules/
 .keyvora/
 *.pem
 *.key
+*.kvbackup
 *.log
 .tools/
 .next/
 *.tsbuildinfo
 .phase1-check/
 next-env.d.ts
+
+evidence/*
