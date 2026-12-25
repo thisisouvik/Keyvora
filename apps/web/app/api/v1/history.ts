@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import { registry, RegistryClient } from "@keyvora/sdk/registry";
+import { registry, RegistryClient, hex } from "@keyvora/sdk/registry";
 import { StrKey } from "@stellar/stellar-sdk";
 
 const contract = registry.contract;
@@ -11,7 +11,7 @@ let count = 0;
 
 export async function read(
   request: Request,
-  mode: "events" | "account" | "health",
+  mode: "events" | "account" | "health" | "live",
   address = "",
 ) {
   // Shared per warm instance. Never retain visitor identifiers.
@@ -38,6 +38,32 @@ export async function read(
   if (cursor !== null && !/^[0-9]{19}-[0-9]{10}$/.test(cursor))
     return fail(400, "invalid_cursor");
   try {
+    if (mode === "live") {
+      const client = new RegistryClient();
+      await client.checkDeployment();
+      const { ledger, record } = await client.lookup(address);
+      const stamp = (s: { ledger: number; time: bigint }) => ({
+        ledger: s.ledger,
+        time: String(s.time),
+      });
+      return Response.json(
+        {
+          network: "testnet",
+          contract,
+          address,
+          ledger,
+          record: record && {
+            revision: String(record.nonce),
+            commitment: hex(record.commitment),
+            details: {
+              bound: stamp(record.bound),
+              sealed: record.sealed && stamp(record.sealed),
+            },
+          },
+        },
+        { headers },
+      );
+    }
     const url = process.env.DATABASE_URL;
     if (!url || new URL(url).username !== "keyvora_reader") throw Error();
     const db = neon(url, {
@@ -113,6 +139,9 @@ export async function read(
       { headers },
     );
   } catch {
-    return fail(503, "history_unavailable");
+    return fail(
+      503,
+      mode === "live" ? "registry_unavailable" : "history_unavailable",
+    );
   }
 }
