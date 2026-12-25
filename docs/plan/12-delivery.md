@@ -1,8 +1,8 @@
 # 12 · Keyvora implementation and release plan
 
-[Review index](README.md) / [Phase reviews](14-phase-reviews.md)
+[Review index](../README.md) / [Phase reviews](14-phase-reviews.md)
 
-**Current status · Phase 4 passed its checks and awaits owner review.** See [recovery drill evidence](../evidence/phase4/README.md).
+**Current status · Phase 6 is under review.** See the [review log](14-phase-reviews.md) for outstanding verification. Wallet enrollment requires separate approval.
 
 The end result is a public Keyvora demo on Vercel backed by Stellar testnet, with a repeatable local CLI, a separate test vault, a browser experience, searchable Neon history and a verified root README. A Vercel production URL will still point to Stellar **testnet**. Mainnet, paid infrastructure, external submissions and partner outreach are outside this plan.
 
@@ -14,11 +14,11 @@ The end result is a public Keyvora demo on Vercel backed by Stellar testnet, wit
 4. Once green, present the changes, reproducible results, demo or screenshots, risks and the next phase's scope. Record them in [the review log](14-phase-reviews.md) and **stop for review**.
 5. Continue only when the owner explicitly approves the next numbered phase. Requested revisions reopen the affected checks. Time pressure never counts as approval.
 
-The [requirements](04-requirements.md) define the minimum testnet demonstration. This full plan also includes Neon and browser enrollment. The CLI remains independently usable throughout. A smaller release requires an explicit scope decision and revised acceptance criteria.
+The [requirements](../product/04-requirements.md) define the minimum testnet demonstration. This full plan also includes Neon and browser enrollment. The CLI remains independently usable throughout. A smaller release requires an explicit scope decision and revised acceptance criteria.
 
 ## Phase 1 · Repository and local build
 
-**Deliver** — Inspect the unreviewed Rust scaffold, Cargo files, tests and Git state. Preserve unrelated work. Align package names, UI labels and signing contexts with Keyvora before generating any fixtures. Confirm whether earlier signatures exist before changing any protocol identifiers. Pin compatible Rust, Soroban, Stellar CLI, Node and TypeScript versions. Establish the contract, shared client, CLI and Next.js workspace boundaries from [architecture](06-architecture.md).
+**Deliver** — Inspect the unreviewed Rust scaffold, Cargo files, tests and Git state. Preserve unrelated work. Align package names, UI labels and signing contexts with Keyvora before generating any fixtures. Confirm whether earlier signatures exist before changing any protocol identifiers. Pin compatible Rust, Soroban, Stellar CLI, Node and TypeScript versions. Establish the contract, shared client, CLI and Next.js workspace boundaries from [architecture](../architecture/06-architecture.md).
 
 **Pass when**
 
@@ -30,13 +30,13 @@ The [requirements](04-requirements.md) define the minimum testnet demonstration.
 
 ## Phase 2 · Prove ML-DSA interoperability on Stellar testnet
 
-**Deliver** — Produce one disposable enrollment using the proposed [signing format](07-contracts.md). Compare independently encoded client and contract bytes. Deploy the smallest required testnet verifier using a disposable test account. Capture public transaction evidence and resource measurements.
+**Deliver** — Produce one disposable enrollment using the proposed [signing format](../architecture/07-contracts.md). Compare independently encoded client and contract bytes. Deploy the smallest required testnet verifier using a disposable test account. Capture public transaction evidence and resource measurements.
 
 **Pass when**
 
 - A valid ML-DSA-65 proof succeeds through the native host. A changed signature, context, network, account or contract fails without sealing the record.
 - Client and contract agree on a reproducible public vector. No private material appears in it.
-- Ten representative runs fit the live network limits. Report the margin against the [20% engineering target](10-verification.md), including any unavailable measurements.
+- Ten representative runs fit the live network limits. Report the margin against the [20% engineering target](../engineering/10-verification.md), including any unavailable measurements.
 
 **Review** — Testnet ID, receipt, public vector and benchmark table. A local-only verification cannot close this phase. If the algorithm or wire format must change, return the design for review first.
 
@@ -71,7 +71,7 @@ The [requirements](04-requirements.md) define the minimum testnet demonstration.
 
 ## Phase 5 · Neon history and read API
 
-**Deliver** — Set up an isolated free-tier Neon database for public testnet events. Apply reviewed migrations, separate reader and importer privileges, add bounded ingestion and expose the account, events and health reads in [data design](08-data.md). Keep database access out of payout decisions.
+**Deliver** — Set up an isolated free-tier Neon database for public testnet events. Apply reviewed migrations, separate reader and importer privileges, add bounded ingestion and expose the account, events and health reads in [data design](../api/08-data.md). Keep database access out of payout decisions.
 
 **Pass when**
 
@@ -83,7 +83,7 @@ The [requirements](04-requirements.md) define the minimum testnet demonstration.
 
 ## Phase 6 · Web interface and receipts
 
-**Deliver** — Build Keyvora's overview, address lookup, registration status, evidence receipt and three-outcome comparison using [the experience brief](05-experience.md). Distinguish live testnet evidence, recorded examples and synthetic fixtures. Show the cutoff and seal ledger together.
+**Deliver** — Build Keyvora's overview, address lookup, registration status, evidence receipt and three-outcome comparison using [the experience brief](../design/05-experience.md). Distinguish live testnet evidence, recorded examples and synthetic fixtures. Show the cutoff and seal ledger together.
 
 **Pass when**
 
@@ -107,7 +107,7 @@ The [requirements](04-requirements.md) define the minimum testnet demonstration.
 
 ## Phase 8 · End-to-end quality review and root README
 
-**Deliver** — Run the [full verification matrix](10-verification.md) and [threat review](09-security.md). Update the repository's [root README](../README.md) for a judge who has never used Keyvora. Prepare deployment and rollback instructions from [operations](11-operations.md).
+**Deliver** — Run the [full verification matrix](../engineering/10-verification.md) and [threat review](../security/09-security.md). Update the repository's [root README](../../README.md) for a judge who has never used Keyvora. Prepare deployment and rollback instructions from [operations](../operations/11-operations.md).
 
 **README acceptance checklist**
 
@@ -148,4 +148,4 @@ The [requirements](04-requirements.md) define the minimum testnet demonstration.
 
 ## Schedule and scope changes
 
-Use the [event timing notes](13-funding.md) for planning. Re-estimate remaining work after each review. If time becomes tight, propose deferring indexed history or browser enrollment while preserving a working CLI, verified testnet drill and public evidence viewer. Record any approved deferral before changing the test matrix. Never count deferred work as passed.
+Use the [event timing notes](../product/13-funding.md) for planning. Re-estimate remaining work after each review. If time becomes tight, propose deferring indexed history or browser enrollment while preserving a working CLI, verified testnet drill and public evidence viewer. Record any approved deferral before changing the test matrix. Never count deferred work as passed.

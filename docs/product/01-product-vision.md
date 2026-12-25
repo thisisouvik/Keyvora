@@ -1,6 +1,6 @@
 # 01 · Product vision
 
-[Review index](README.md) / Strategy
+[Review index](../README.md) / Strategy
 
 ## The decision Keyvora supports
 

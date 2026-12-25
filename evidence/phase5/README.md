@@ -2,7 +2,7 @@
 
 On 24 December 2026, Keyvora imported 13 registry events and seven recovery vault events on Stellar testnet. Both streams covered deployment through ledger 6418584 without a gap. All five projected accounts matched the registry for revision, commitment and both ledger stamps.
 
-See [machine results](verification.json), [masked responses](responses.json) and [setup and reproduction](../../docs/08-data.md#reproduce-phase-5).
+See [machine results](verification.json), [masked responses](responses.json) and [setup and reproduction](../../docs/api/08-data.md#reproduce-phase-5).
 
 | Check | Result |
 |---|---|

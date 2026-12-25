@@ -1,6 +1,6 @@
 # 07 · Registry and drill design
 
-[Review index](README.md) / Proposed protocol v1
+[Review index](../README.md) / Proposed protocol v1
 
 ## Registry lifecycle
 

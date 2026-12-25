@@ -1,6 +1,6 @@
 # 03 · Market validation and adoption
 
-[Review index](README.md) / Customer discovery
+[Review index](../README.md) / Customer discovery
 
 ## First market
 

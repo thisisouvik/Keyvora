@@ -1,6 +1,6 @@
 # 10 · Verification and acceptance
 
-[Review index](README.md) / Planned tests
+[Review index](../README.md) / Planned tests
 
 **Status** · No release evidence has been accepted. These are test specifications for the approved build.
 
@@ -36,4 +36,4 @@ For each run capture a commit identifier, network, contract IDs, test asset iden
 
 ## Release rule
 
-A complete prototype requires all [P0 requirements](04-requirements.md) to pass, a reproducible judge path and no unresolved issue permitting unauthorized state or payout. If scope slips, label what works and remove unsupported claims. The first externally operated integration is a pilot milestone, separate from a successful internal demo.
+A complete prototype requires all [P0 requirements](../product/04-requirements.md) to pass, a reproducible judge path and no unresolved issue permitting unauthorized state or payout. If scope slips, label what works and remove unsupported claims. The first externally operated integration is a pilot milestone, separate from a successful internal demo.

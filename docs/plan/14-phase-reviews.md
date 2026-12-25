@@ -1,39 +1,49 @@
 # 14 · Keyvora phase reviews
 
-[Review index](README.md) / [Detailed phase plan](12-delivery.md) / [Acceptance matrix](10-verification.md)
+[Review index](../README.md) / [Detailed phase plan](12-delivery.md) / [Acceptance matrix](../engineering/10-verification.md)
 
-**Phase 5 is ready for owner review.** Phase 6 requires explicit authorization.
+**Phase 7 is in local review.** The owner authorized browser enrollment. Phase 8 remains on hold.
 
 ## Progress register
 
 | Phase | Scope | Status | Required review evidence | Owner decision |
 |---|---|---|---|---|
 | 01 | Local foundation | Accepted | File inventory, tool versions, clean build and baseline tests | Owner authorized Phase 2 |
-| 02 | Testnet feasibility | Accepted | [Native proof, negative cases and benchmark](../evidence/phase2/README.md) | Owner authorized Phase 3 |
-| 03 | Registry and CLI | Accepted | [Registry receipts, storage checks and CLI](../evidence/phase3/README.md) | Owner authorized Phase 4 |
-| 04 | Drill vault | Accepted | [D1–D3 and C1 recovery rehearsal](../evidence/phase4/README.md) | Owner authorized Phase 5 |
-| 05 | Neon and API | Ready for review | [Migration, permissions, replay, coverage and outage checks](../evidence/phase5/README.md) | Pending |
-| 06 | Web experience | Not started | C2, screenshots, accessibility and browser tests | Pending |
-| 07 | Wallet enrollment | Not started | Testnet walkthrough, restore and secret-handling checks | Pending |
+| 02 | Testnet feasibility | Accepted | [Native proof, negative cases and benchmark](../../evidence/phase2/README.md) | Owner authorized Phase 3 |
+| 03 | Registry and CLI | Accepted | [Registry receipts, storage checks and CLI](../../evidence/phase3/README.md) | Owner authorized Phase 4 |
+| 04 | Drill vault | Accepted | [D1–D3 and C1 recovery rehearsal](../../evidence/phase4/README.md) | Owner authorized Phase 5 |
+| 05 | Neon and API | Accepted | [Migration, permissions, replay, coverage and outage checks](../../evidence/phase5/README.md) | Owner authorized Phase 6 |
+| 06 | Web experience | Accepted | [C2, screenshots, accessibility and browser tests](../engineering/web-review.md) | Owner authorized Phase 7 |
+| 07 | Wallet enrollment | Local review | [Testnet walkthrough, restore and secret-handling checks](../engineering/browser-enrollment.md) | Installed extension and independent review outstanding |
 | 08 | Release QA and README | Not started | S1, full regression report and clean setup rehearsal | Pending |
 | 09 | Vercel preview | Not started | Review URL, tested revision, smoke checks and rollback rehearsal | Pending |
 | 10 | Public testnet demo | Not started | Public URL, verified README, final smoke checks and handoff | Pending |
 
 ## Review history
 
+### Phase 6 evidence · 24 December 2026
+
+The follow-up adds account event search by public address, pages of three events, transaction details and a synthetic example at ledger 500. Use **Check account → Explore a multi-revision account**. Check the [desktop history](../engineering/web-review.md#local-screenshots) and [mobile-width history](../engineering/web-review.md#local-screenshots). The [database review](../../evidence/phase5/verification.json) now includes reversed replay. The [local refresh worker](../api/08-data.md#local-history-refresh) can keep the index current during a demo.
+
+Chrome and Firefox exercised history pagination, interrupted history reads, recovery and the three timing cases. Automated axe checks on the example and receipt returned zero violations under the selected WCAG A and AA rules. These checks do not establish full accessibility compliance.
+
+Outstanding validation includes live archival restoration and cold storage measurement, independent reproduction on another machine, physical mobile review and human screen-reader testing. Confirm Neon ownership independently before relying on the temporary database.
+
+The owner authorized Phase 6. [Browser review](../engineering/web-review.md) covers the animated overview, three recorded drill outcomes, testnet account checks, deep links and mobile receipts. Chrome caught a blocked exploration button and a race between Escape and opening the next receipt. Pointer handling and hash navigation were corrected. Direct Stellar reads matched the early and missing accounts. Phase 7 would introduce wallet authorization and key backup.
+
 ### Phase 5 evidence · 24 December 2026
 
-The owner authorized Phase 5 and requested a credential template. The [verification report](../evidence/phase5/verification.json) covers the testnet import and five direct registry comparisons. The [API examples](../evidence/phase5/responses.json) show freshness, pagination and the outage response. A TypeScript issue with the gap flag was fixed by reading the checkpoint row directly. The production build then passed. The database is temporary and imports are manual. Phase 6 would add the web interface and receipts.
+The owner authorized Phase 5 and requested a credential template. The [verification report](../../evidence/phase5/verification.json) covers the testnet import and five direct registry comparisons. The [API examples](../../evidence/phase5/responses.json) show freshness, pagination and the outage response. A TypeScript issue with the gap flag was fixed by reading the checkpoint row directly. The production build then passed. The database is temporary and imports are manual. Phase 6 would add the web interface and receipts.
 
 ### Phase 4 evidence · 24 December 2026
 
-The owner authorized Phase 4 with “do next phase”. The [completed run](../evidence/phase4/drill.json) includes 14 confirmed transactions, nine rejected simulations and balance snapshots. RPC verification matched seven vault events and both contract hashes. The operator froze withdrawals at ledger 6417679. Only the earlier seal qualified. The destination received exactly 1 test XLM once.
+The owner authorized Phase 4 with “do next phase”. The [completed run](../../evidence/phase4/drill.json) includes 14 confirmed transactions, nine rejected simulations and balance snapshots. RPC verification matched seven vault events and both contract hashes. The operator froze withdrawals at ledger 6417679. Only the earlier seal qualified. The destination received exactly 1 test XLM once.
 
 The first rehearsal encountered overlapping deposit simulations. Sequential submission fixed the CLI flow. An independent contract test exercised pending and equal-ledger rejection and a failed transfer followed by a successful retry. Four Rust tests and ten JavaScript tests passed, along with formatting, lint, type checking, production build and HTTP smoke checks. Phase 5 covers Neon history and the read API.
 
 ### Phase 3 evidence · 24 December 2026
 
-The owner authorized Phase 3 with “yes continue”. The revised registry, typed SDK and CLI support binding, replacement, resumed activation, public reads, receipts and sponsor renewal. See [deployment and walkthrough](../evidence/phase3/README.md).
+The owner authorized Phase 3 with “yes continue”. The revised registry, typed SDK and CLI support binding, replacement, resumed activation, public reads, receipts and sponsor renewal. See [deployment and walkthrough](../../evidence/phase3/README.md).
 
 | Check | Observed |
 |---|---|
@@ -57,7 +67,7 @@ Owner authorized Phase 2 with “start implementing phase 2”. The Phase 1 arti
 | Resource review | At least 95.64% headroom across measured activation dimensions. Zero disk reads observed. Exercise archival restoration in Phase 3. |
 | Regression | 4/4 JavaScript tests and 2/2 Rust tests passed. Type checks, lint and Next.js production build passed. |
 
-See the [public vector](../evidence/phase2/vector.json) and [reproduction steps](../evidence/phase2/README.md). The first bind paid much higher rent than subsequent binds. Review lifetime extension costs alongside the Phase 3 registry and CLI work. Owner decision pending.
+See the [public vector](../../evidence/phase2/vector.json) and [reproduction steps](../../evidence/phase2/README.md). The first bind paid much higher rent than subsequent binds. Review lifetime extension costs alongside the Phase 3 registry and CLI work. Owner decision pending.
 
 ### Phase 1 evidence · 24 December 2026
 

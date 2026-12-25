@@ -1,6 +1,6 @@
 # 04 · Prototype requirements
 
-[Review index](README.md) / Release scope
+[Review index](../README.md) / Release scope
 
 **Release boundary** · One Stellar testnet deployment, one algorithm, disposable accounts and one independently deployed vault consuming the registry. A static web walkthrough can explain the proof. The primary reproducible path is the CLI.
 
@@ -25,7 +25,7 @@
 - **Wallet flow** — connect one supported testnet wallet, validate network, back up a disposable key locally, sign and confirm. Stop if a secure local key workflow cannot be demonstrated.
 - **Readiness lookup** — accept a checksummed classic address. Display actual registration status and freshness. Avoid an invented numerical safety score.
 - **Reusable SDK** — extract the tested operations and provide a small independent consumer example.
-- **Neon history** — enable event search, pagination and evidence pages using the read model in [08](08-data.md).
+- **Neon history** — enable event search, pagination and evidence pages using the read model in [08](../api/08-data.md).
 
 ## P2 · Separate design review
 
@@ -41,4 +41,4 @@ Rotation, lost-key override, multiple algorithms, ML-KEM commitments, batching, 
 | USDC availability assumed | Verify the exact test issuer and asset contract first. Label any substitute test token by its real identity. |
 | Mainnet in the first grant sprint | Prioritize an external testnet pilot and independent review |
 
-A fixture-only walkthrough is a design preview. It cannot be counted as meeting R1–D3. See [release tests](10-verification.md).
+A fixture-only walkthrough is a design preview. It cannot be counted as meeting R1–D3. See [release tests](../engineering/10-verification.md).

@@ -1,6 +1,6 @@
 # 09 · Threat model and limitations
 
-[Review index](README.md) / Security review draft
+[Review index](../README.md) / Security review draft
 
 **Trust boundary** · Assume Stellar processes authorized transactions and the selected cryptographic libraries behave as specified. The simulated incident is a policy switch. The prototype neither creates forged signatures nor predicts when an actual incident might occur.
 

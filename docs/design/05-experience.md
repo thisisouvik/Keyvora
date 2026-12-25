@@ -1,6 +1,6 @@
 # 05 · Experience and demo
 
-[Review index](README.md) / User journeys
+[Review index](../README.md) / User journeys
 
 ## Information architecture
 

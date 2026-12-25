@@ -1,6 +1,6 @@
 # 02 · Research and competition
 
-[Review index](README.md) / Evidence · Checked 24 December 2026
+[Review index](../README.md) / Evidence · Checked 24 December 2026
 
 ## Findings and design consequences
 
@@ -35,6 +35,6 @@ Raven Scout searched 1,493 indexed hackathon builds for the keyword “quantum�
 | Is there an equivalent Full Orbit submission? | Recheck the [event](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), linked repos and actual features before submission | Pitch and differentiation |
 | Can a wallet sign the proposed Soroban auth flow? | Test one current wallet version on testnet and capture results | Browser enrollment scope |
 | Does Stage 2 expose sufficient historical evidence? | Compare current specifications with an issuer's written policy | Continue, narrow or retire registry |
-| Are integrations willing to honor prior evidence? | Run [structured interviews](03-market.md) and a cold integration exercise | Funding rationale |
+| Are integrations willing to honor prior evidence? | Run [structured interviews](../product/03-market.md) and a cold integration exercise | Funding rationale |
 
 Refresh dated statements before publishing. Keep a dated URL, observation, confidence and resulting decision for each update.

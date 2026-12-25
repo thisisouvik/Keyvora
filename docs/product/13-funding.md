@@ -1,6 +1,6 @@
 # 13 · Hackathon and funding strategy
 
-[Review index](README.md) / External milestones · 24 December 2026
+[Review index](../README.md) / External milestones · 24 December 2026
 
 ## Stellar Hacks Full Orbit
 

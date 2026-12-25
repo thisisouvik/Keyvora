@@ -1,6 +1,6 @@
 # 11 · Deployment and operating plan
 
-[Review index](README.md) / Proposed hosting
+[Review index](../README.md) / Proposed hosting
 
 ## Zero-cost starting point
 
@@ -33,7 +33,7 @@ Server-only settings include the read-only Neon connection string and any provid
 2. Deploy and independently verify the registry first. Confirm the drill references the correct registry, asset and operator. Record artifact hashes and deployment receipts.
 3. If history is approved, initialize Neon in an appropriate region. Apply reviewed migrations, create limited roles, import a bounded range and compare records to RPC.
 4. Build a Vercel preview with isolated settings. Verify links, network labels, fallback behavior, accessibility and browser bundle contents.
-5. Run the [acceptance matrix](10-verification.md). Obtain release authorization before publishing the site or submitting to DoraHacks.
+5. Run the [acceptance matrix](../engineering/10-verification.md). Obtain release authorization before publishing the site or submitting to DoraHacks.
 6. Save dated evidence before testnet resets. Remove temporary access and review retention after judging.
 
 ## Monitoring and recovery

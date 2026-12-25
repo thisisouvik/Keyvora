@@ -1,6 +1,6 @@
 # 06 · Architecture and stack
 
-[Review index](README.md) / Technical design
+[Review index](../README.md) / Technical design
 
 ## Proposed system
 
