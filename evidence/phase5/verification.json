@@ -1,16 +1,16 @@
 {
-  "checkedAt": "2026-12-24T12:49:49.792Z",
+  "checkedAt": "2026-12-24T17:25:54.832Z",
   "streams": [
     {
       "kind": "registry",
-      "through": 6418584,
+      "through": 6421897,
       "events": 13,
       "replayed": 13,
       "gap": false
     },
     {
       "kind": "drill",
-      "through": 6418584,
+      "through": 6421898,
       "events": 7,
       "replayed": 7,
       "gap": false
@@ -25,6 +25,7 @@
     "transaction rollback",
     "concurrent retry",
     "duplicate replay",
+    "reversed page preserves projection",
     "registry comparison"
   ]
 }

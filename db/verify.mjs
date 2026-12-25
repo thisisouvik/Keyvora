@@ -62,6 +62,17 @@ await main(async () => {
         [d.contract],
       );
     const ids = await events();
+    const projection = () =>
+      reader.query(
+        "SELECT account,id,revision,commitment FROM keyvora.latest_records WHERE contract=$1 ORDER BY account",
+        [d.contract],
+      );
+    const original = await projection();
+    await db.transaction(
+      statements(db, { ...replay, rows: replay.rows.toReversed() }),
+    );
+    assert.deepEqual(await projection(), original);
+    assert.deepEqual(await events(), ids);
     await db.transaction(statements(db, replay));
     assert.deepEqual(await events(), ids);
     assert.deepEqual(await snapshot(), after);
@@ -107,6 +118,7 @@ await main(async () => {
       "transaction rollback",
       "concurrent retry",
       "duplicate replay",
+      "reversed page preserves projection",
       "registry comparison",
     ],
   };
