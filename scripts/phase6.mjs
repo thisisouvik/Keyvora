@@ -1,0 +1,346 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
+import { resolve } from "node:path";
+import { mkdirSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+import drill from "../evidence/phase4/drill.json" with { type: "json" };
+const probe = createServer().listen(0, "127.0.0.1");
+await once(probe, "listening");
+const { port } = probe.address();
+await new Promise((done) => probe.close(done));
+const base = "http://127.0.0.1:" + port;
+const path = "evidence/phase6/";
+mkdirSync(path, { recursive: true });
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || "chrome",
+});
+const server = spawn(
+  process.execPath,
+  [
+    resolve("node_modules/next/dist/bin/next"),
+    "start",
+    "-H",
+    "127.0.0.1",
+    "-p",
+    String(port),
+  ],
+  { cwd: resolve("apps/web"), stdio: "inherit" },
+);
+const closed = once(server, "exit");
+try {
+  for (let i = 0; i < 100; i++) {
+    try {
+      await fetch(base);
+      break;
+    } catch {
+      await delay(200);
+    }
+  }
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    permissions: ["clipboard-write"],
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => {
+    if (r.url().includes("/api/"))
+      console.log(r.status(), r.url().endsWith("/live") ? "live" : "history");
+  });
+  page.setDefaultTimeout(7000);
+  const get = (s) => page.locator(s);
+  const shot = async (name) => {
+    await page.screenshot({ path: path + name + ".png" });
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+  };
+  const visible = async (text) =>
+    page
+      .getByText(text, { exact: false })
+      .first()
+      .waitFor({ timeout: 27000 })
+      .catch(async (err) => {
+        console.log(page.url(), await get("#message").allInnerTexts(), errors);
+        throw err;
+      });
+  const close = async () => {
+    await page.keyboard.press("Escape");
+    await get("dialog").waitFor({ state: "hidden" });
+  };
+  const routes = ["how-it-works", "recovery-drill", "developers", "faq"];
+  await page.goto(base);
+  for (const slug of routes) {
+    await get(`nav a[href="/${slug}"]`).click();
+    await page.waitForURL(base + "/" + slug);
+    await page.reload();
+    await get("main h1").waitFor();
+    assert.equal(await get("main h1").count(), 1);
+    assert.equal(
+      await get("nav [aria-current]").getAttribute("href"),
+      "/" + slug,
+    );
+    assert.equal(await get("main .first").count(), 0);
+    await delay(400);
+    await shot("page-" + slug);
+    if (slug === "recovery-drill") {
+      await get(".row").first().click();
+      await page.reload();
+      await get("dialog[open] code").first().waitFor();
+      await close();
+    }
+  }
+  await get("footer a[href='/developers']").click();
+  await page.waitForURL(base + "/developers");
+  await page.waitForFunction(() => window.scrollY === 0);
+  await page.goBack();
+  await page.waitForURL(base + "/faq");
+  await get("header .brand").click();
+  await page.waitForURL(base + "/");
+  console.log(
+    "Section navigation, direct loads, receipt refresh, footer and Back passed",
+  );
+  await page.waitForTimeout(1300);
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+  await shot("hero");
+  const pixels = () =>
+    get("canvas").evaluate((el) => el.toDataURL().slice(0, 90000));
+  const a = await pixels();
+  await delay(300);
+  assert.notEqual(a === (await pixels()), true);
+  await get(".pause").click();
+  await get(".search input").fill("bad");
+  await get(".search button").click();
+  await visible("56-character");
+  await get(".search input").fill("");
+  await delay(350);
+  const b = await pixels();
+  await delay(200);
+  assert.equal(b === (await pixels()), true);
+  await get(".pause").click();
+  await page.evaluate(() =>
+    window.scrollTo({ top: innerHeight * 0.52, behavior: "instant" }),
+  );
+  await delay(500);
+  await shot("formation");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await delay(450);
+  await get(".intro button").click();
+  await delay(1200);
+  await shot("drill");
+  assert.equal(
+    await get(".second").evaluate((el) => getComputedStyle(el).opacity),
+    "1",
+  );
+  await get(".second a").click();
+  await delay(1200);
+  await shot("comparison");
+  const footerCheck = async (name) => {
+    await get("footer").evaluate((el) =>
+      el.scrollIntoView({ behavior: "instant" }),
+    );
+    await delay(350);
+    await shot(name);
+    assert(
+      await get("header a[href='/enroll']").evaluate((link) => {
+        const box = link.getBoundingClientRect();
+        return (
+          box.left > innerWidth / 2 - box.width / 2 &&
+          box.right <= innerWidth &&
+          box.top >= 0 &&
+          box.bottom <= 88 &&
+          link.contains(
+            document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            ),
+          )
+        );
+      }),
+      "Enrollment stays visible and clickable above the footer",
+    );
+    assert.equal(
+      await get("footer .footer-art").evaluate(
+        (el) => el.scrollWidth <= el.clientWidth,
+      ),
+      true,
+    );
+    assert.deepEqual(
+      await get("footer a[target]").evaluateAll((els) =>
+        els.map((el) => el.href),
+      ),
+      [
+        "contract/" + drill.registry,
+        "contract/" + drill.drill,
+        "tx/" + drill.transactions.claim.hash,
+      ].map((part) => "https://stellar.expert/explorer/testnet/" + part),
+    );
+    await get("footer .primary").click();
+    await get("dialog input").waitFor();
+    await close();
+    await get("footer .footer-base a").click();
+    await page.waitForFunction(() => window.scrollY === 0);
+  };
+  await footerCheck("footer");
+  await get("#compare").evaluate((el) =>
+    el.scrollIntoView({ behavior: "instant" }),
+  );
+  for (const role of ["early", "missing", "late"]) {
+    const row = get('a[href="#receipt/' + role + '"]');
+    await row.press("Enter");
+    await delay(150);
+    console.log(
+      role,
+      page.url(),
+      await get("dialog").evaluate((el) => [
+        el.open,
+        el.innerText.slice(0, 50),
+      ]),
+    );
+    await get("dialog[open] code").first().waitFor();
+    await delay(450);
+    assert.equal(
+      await get("dialog code").first().innerText(),
+      drill.accounts[role],
+    );
+    const links = await get("dialog a[target]").evaluateAll((els) =>
+      els.map((e) => e.href),
+    );
+    assert(
+      links.every((v) =>
+        v.startsWith("https://stellar.expert/explorer/testnet/"),
+      ),
+    );
+    assert.equal(
+      links.some((v) => v.endsWith(drill.transactions.claim.hash)),
+      role === "early",
+    );
+    if (role === "early") {
+      await shot("receipt");
+      await get("dialog .identifier button").first().click();
+      await visible("Copied");
+    }
+    await close();
+    assert.equal(
+      await row.evaluate((el) => el === document.activeElement),
+      true,
+    );
+  }
+  console.log(
+    "Desktop motion, pause, keyboard, copy, explorer and three receipts passed",
+  );
+  await page.goto(base + "/#receipt/late");
+  await page.reload();
+  await visible("Simulation rejected at ledger");
+  await close();
+  await get("nav a[href='#account']").click();
+  await get("dialog input").fill("bad");
+  await page.keyboard.press("Enter");
+  await visible("56-character");
+  await get("dialog input").fill("G" + "A".repeat(55));
+  await page.keyboard.press("Enter");
+  await visible("checksum");
+  await close();
+  const account = drill.accounts.early;
+  const url = base + "/#account/" + account;
+  if (process.argv.includes("--live")) {
+    await get(".search input").fill(account);
+    await get(".search button").click();
+    await visible("Live testnet · Sealed");
+    await shot("live");
+    await page.goto(base + "/#account/" + drill.accounts.missing);
+    await visible("Live testnet · No enrollment found");
+    console.log("Direct Stellar live and missing reads passed");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + "/#top");
+  await page.reload();
+  await delay(1450);
+  await shot("mobile");
+  await footerCheck("mobile-footer");
+  await get(".menu").click();
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await get("nav a")
+      .first()
+      .evaluate((el) => el === document.activeElement),
+    true,
+  );
+  await page.keyboard.press("Escape");
+  await get("nav").waitFor({ state: "hidden" });
+  await get(".menu").click();
+  await get("nav a[href='/faq']").click();
+  await page.waitForURL(base + "/faq");
+  await get("summary").first().click();
+  await get("details[open] p").waitFor();
+  await shot("faq");
+  await page.goto(base + "/#top");
+  await delay(1250);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await get(".intro button").click();
+  await delay(200);
+  await get(".second a").click();
+  await delay(200);
+  await shot("mobile-comparison");
+  await get(".row").first().click();
+  await get("dialog code").first().waitFor();
+  await shot("mobile-receipt");
+  await close();
+  assert.equal(await get(".pause").isVisible(), false);
+  let mode = "pending";
+  const fixture = {
+    network: "testnet",
+    contract: drill.registry,
+    address: account,
+    record: {
+      revision: "1",
+      commitment: "a".repeat(64),
+      details: { bound: { time: "1798112029", ledger: 100 }, sealed: null },
+    },
+  };
+  await page.route("**/api/v1/accounts/**", (r) => {
+    const live = r.request().url().endsWith("/live");
+    if (mode === "offline" || (live && mode === "stale"))
+      return r.fulfill({ status: 503, json: {} });
+    return r.fulfill({
+      json: live
+        ? { ...fixture, ledger: 105 }
+        : {
+            ...fixture,
+            gap: true,
+            indexedThrough: 101,
+            lastImport: "2026-12-24T11:00:00Z",
+          },
+    });
+  });
+  await page.goto(url);
+  await visible("Live testnet · Pending");
+  mode = "stale";
+  await get("dialog form button").click();
+  await visible("Coverage is incomplete");
+  mode = "offline";
+  await get("dialog form button").click();
+  await visible("Verification unavailable");
+  await page.setViewportSize({ width: 320, height: 650 });
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  assert(
+    await get("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    "Deep link, invalid address, mobile, reduced motion, pending, stale and offline passed",
+  );
+} finally {
+  server.kill();
+  await closed;
+  await browser.close();
+}
