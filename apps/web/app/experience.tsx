@@ -5,6 +5,7 @@ import { Brand, Navigation, Hero, How, Resources } from "./sections";
 import { pages, type Section } from "./pages";
 import Scene from "./scene";
 import { Events, Example } from "./events";
+import { LiveDrill } from "./live-drill";
 
 type Role = "early" | "missing" | "late";
 const roles: Role[] = ["early", "missing", "late"];
@@ -452,6 +453,13 @@ export default function Experience({
                 <span>View receipt ↗</span>
               </a>
             ))}
+            {section === "recovery-drill" ? (
+              <LiveDrill />
+            ) : (
+              <a className="primary" href="/recovery-drill#live">
+                Run a live drill ↗
+              </a>
+            )}
             <Example />
           </section>
         )}
