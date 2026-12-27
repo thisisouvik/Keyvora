@@ -11,6 +11,36 @@ fn account(e: &Env) -> Address {
 }
 
 #[test]
+fn unrelated_authorization_cannot_bind_the_owner() {
+    use soroban_sdk::{
+        testutils::{Address as _, MockAuth, MockAuthInvoke},
+        IntoVal,
+    };
+    let e = Env::default();
+    let id = e.register(Registry, ());
+    let client = RegistryClient::new(&e, &id);
+    let owner = account(&e);
+    // MockAuth registers its signer as a test contract.
+    let other = Address::generate(&e);
+    let hash = BytesN::from_array(&e, &[2; 32]);
+    let call = MockAuthInvoke {
+        contract: &id,
+        fn_name: "bind",
+        args: (owner.clone(), hash.clone()).into_val(&e),
+        sub_invokes: &[],
+    };
+    assert!(client
+        .mock_auths(&[MockAuth {
+            address: &other,
+            invoke: &call
+        }])
+        .try_bind(&owner, &hash)
+        .is_err());
+    assert!(client.get(&owner).is_none());
+    assert!(client.get(&other).is_none());
+}
+
+#[test]
 fn authorization_and_address_kind() {
     let e = Env::default();
     let id = e.register(Registry, ());

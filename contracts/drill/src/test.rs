@@ -42,6 +42,18 @@ fn env() -> Env {
 }
 
 #[test]
+fn non_token_asset_cannot_create_a_deposit() {
+    let e = env();
+    let registry = e.register(Registry, ());
+    let id = e.register(Drill, (registry.clone(), registry, owner(&e, 2)));
+    let vault = DrillClient::new(&e, &id);
+    e.mock_all_auths();
+    assert!(vault.try_deposit(&owner(&e, 1), &10).is_err());
+    assert_eq!(vault.config().next, 1);
+    assert!(vault.get(&1).is_none());
+}
+
+#[test]
 fn authorization_deposit_and_withdrawal() {
     let e = env();
     let who = owner(&e, 1);
