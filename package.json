@@ -10,6 +10,10 @@
   },
   "packageManager": "npm@11.17.0",
   "scripts": {
+    "pack:sdk": "node scripts/package-sdk.mjs",
+    "mcp": "node apps/mcp/server.mjs",
+    "monitor": "node apps/monitor/check.mjs",
+    "test:integration": "node scripts/check-consumers.mjs",
     "build": "npm run build -w @keyvora/web",
     "dev": "npm run dev -w @keyvora/web",
     "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",

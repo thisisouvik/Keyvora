@@ -3,9 +3,13 @@ test_snapshots/
 .env*
 !.env.example
 .vercel/
+.open-next/
+.wrangler/
+.dev.vars*
 node_modules/
 .stellar/
 .keyvora/
+packages/sdk/dist/
 *.pem
 *.key
 *.kvbackup

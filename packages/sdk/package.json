@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./enrollment": "./src/enrollment.ts",
-    "./registry": "./src/registry.ts"
+    "./registry": "./src/registry.ts",
+    "./inspect": "./src/inspect.ts"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.1",
