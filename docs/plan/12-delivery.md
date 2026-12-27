@@ -2,9 +2,9 @@
 
 [Review index](../README.md) / [Phase reviews](14-phase-reviews.md)
 
-**Current status · Phase 6 is under review.** See the [review log](14-phase-reviews.md) for outstanding verification. Wallet enrollment requires separate approval.
+**Current status · The Cloudflare preview is ready for owner review.** See the [review log](14-phase-reviews.md) for outstanding verification.
 
-The end result is a public Keyvora demo on Vercel backed by Stellar testnet, with a repeatable local CLI, a separate test vault, a browser experience, searchable Neon history and a verified root README. A Vercel production URL will still point to Stellar **testnet**. Mainnet, paid infrastructure, external submissions and partner outreach are outside this plan.
+The end result is a public Keyvora demo on Cloudflare Workers backed by Stellar testnet, with a repeatable local CLI, a separate test vault, a browser experience, optional searchable Neon history and a verified root README. Mainnet, paid infrastructure, external submissions and partner outreach are outside this plan.
 
 ## How work advances
 
@@ -111,30 +111,32 @@ The [requirements](../product/04-requirements.md) define the minimum testnet dem
 
 **README acceptance checklist**
 
-- [ ] Product name, audience, problem, actual features, simulated incident and limitations.
-- [ ] Prerequisites and tested versions, installation, environment variable names, testnet funding and asset setup, with no live secrets.
-- [ ] One documented demo entry point after setup, expected outcomes, wallet walkthrough, CLI fallback and troubleshooting.
-- [ ] Verified testnet contract IDs, transaction examples, architecture diagram, test commands and known limitations.
-- [ ] Neon setup, migration and import instructions, Vercel project settings, environment scopes, deployment verification and rollback.
-- [ ] Links to the relevant design and security docs. Add the public URL only after Phase 10 verifies it.
+- [x] Product name, audience, problem, actual features, simulated incident and limitations.
+- [x] Prerequisites and tested versions, installation, environment variable names, testnet funding and asset setup, with no live secrets.
+- [x] One documented demo entry point after setup, expected outcomes, wallet walkthrough, CLI fallback and troubleshooting.
+- [x] Verified testnet contract IDs, transaction examples, architecture diagram, test commands and known limitations.
+- [x] Neon setup, migration and import instructions, Vercel project settings, environment scopes, deployment verification and rollback.
+- [x] Links to the relevant design and security docs. Add the public URL only after Phase 10 verifies it.
+
+The checkboxes track README coverage. See [release QA](../engineering/release-review.md) for test outcomes and outstanding approval gates.
 
 **Pass when** — A clean environment can follow the README without unpublished setup steps, repeat the three outcomes, build the web app and run all applicable tests. Check links, secrets, accessibility and release contents. Reconcile each public claim against evidence.
 
 **Review** — Root README diff, complete test report, deployment manifest, remaining risks and proposed preview configuration.
 
-## Phase 9 · Vercel preview and acceptance testing
+## Phase 9 · Cloudflare preview and acceptance testing
 
-**Deliver** — Verify free-plan eligibility and select the correct Vercel project, build root, runtime and preview settings. Scope secrets to the server and use isolated preview data. Prevent automatic production publication during preview. Deploy a review URL from the tested revision.
+**Deliver** — Build and verify the Workers preview according to the [Cloudflare runbook](../operations/cloudflare.md). Scope any reader secret to the preview Worker and use isolated preview data. Deploy a review URL from the tested build.
 
 **Pass when**
 
-- The preview builds and loads from a clean browser. Verify direct links, refresh, wallet connection, enrollment, receipt lookup, the three drill results and the Neon outage fallback.
+- The preview builds and loads from a clean browser. Verify direct links, refresh, the hosted enrollment restriction, receipt lookup, the three drill results and the Neon outage fallback. Exercise wallet connection and enrollment locally while the wallet review is open.
 - Inspect the browser bundle and runtime logs for secrets. Confirm testnet-only configuration and matching registry, vault and asset IDs.
 - Rehearse recovery to a known working build or disabling the site for a first release. Record any preview access restrictions.
 
 **Review** — Preview URL, revision, screenshots, smoke-test results, configuration summary and rollback procedure. The owner reviews the hosted app and explicitly authorizes Phase 10 before public publication.
 
-## Phase 10 · Public Vercel deployment and handoff
+## Phase 10 · Public Cloudflare deployment and handoff
 
 **Deliver** — Publish the approved application revision with reviewed production environment settings and testnet contracts. Verify the public URL, then add it to the root README with final evidence and release notes. Check whether this documentation change triggers a rebuild and retest the effective deployment.
 

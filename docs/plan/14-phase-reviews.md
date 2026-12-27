@@ -2,7 +2,7 @@
 
 [Review index](../README.md) / [Detailed phase plan](12-delivery.md) / [Acceptance matrix](../engineering/10-verification.md)
 
-**Phase 7 is in local review.** The owner authorized browser enrollment. Phase 8 remains on hold.
+**Phase 9 is ready for owner review.** The [Cloudflare runbook](../operations/cloudflare.md) records the deployed preview and checks.
 
 ## Progress register
 
@@ -15,11 +15,23 @@
 | 05 | Neon and API | Accepted | [Migration, permissions, replay, coverage and outage checks](../../evidence/phase5/README.md) | Owner authorized Phase 6 |
 | 06 | Web experience | Accepted | [C2, screenshots, accessibility and browser tests](../engineering/web-review.md) | Owner authorized Phase 7 |
 | 07 | Wallet enrollment | Local review | [Testnet walkthrough, restore and secret-handling checks](../engineering/browser-enrollment.md) | Installed extension and independent review outstanding |
-| 08 | Release QA and README | Not started | S1, full regression report and clean setup rehearsal | Pending |
-| 09 | Vercel preview | Not started | Review URL, tested revision, smoke checks and rollback rehearsal | Pending |
+| 08 | Release QA and README | Local review | [Results, reproducibility and release gaps](../engineering/release-review.md) | Owner authorized Phase 8 only |
+| 09 | Cloudflare Workers preview | Deployed and smoke tested | [Cloudflare configuration and verification](../operations/cloudflare.md) | Owner review pending |
 | 10 | Public testnet demo | Not started | Public URL, verified README, final smoke checks and handoff | Pending |
 
 ## Review history
+
+### Phase 9 · 27 December 2026
+
+Cloudflare's official skills were installed and the Codex MCP endpoint was authorized. OpenNext initially copied local dotenv values into a generated file. The bundle was kept local, and build and deployment guards now require clean output. The clean Worker passed the dry run, deployed to a dedicated preview and passed hosted HTTP and mobile browser checks. Live registry reads and recorded receipts work without a Neon reader. The hosted wallet remains read-only and the first deployment has no previous Cloudflare version to exercise rollback against.
+
+### Phase 8 · 26 December 2026
+
+The owner authorized local release checks. See the [judge guide](../../README.md), [test report](../engineering/release-review.md) and [proposed preview](../operations/11-operations.md#preview-manifest). The previous wallet review remains open. No deployment or publication was authorized.
+
+### Phase 7 · 25 December 2026
+
+The owner authorized browser enrollment. A [simulated wallet with a real testnet seal](../engineering/browser-enrollment.md) demonstrated backup restoration and CLI agreement. An installed extension walkthrough and independent security review remain outstanding.
 
 ### Phase 6 evidence · 24 December 2026
 

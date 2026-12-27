@@ -2,7 +2,7 @@
 
 [Review index](../README.md) / Planned tests
 
-**Status** · No release evidence has been accepted. These are test specifications for the approved build.
+**Status** · See the [Phase 8 report](release-review.md) for observed results, earlier evidence and unresolved checks. Release acceptance remains open.
 
 ## First technical gate
 

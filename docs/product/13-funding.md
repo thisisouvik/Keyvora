@@ -42,6 +42,20 @@ Consider Open for a new reusable protocol. Reassess Integration if the work beco
 
 Proposed milestones include an interoperable release, independent review with remediation, and a controlled launch only after readiness approval. Measure externally consumed seals, verified decisions, reliability and integrator effort. Keep separate records of prior awards, already delivered work, remaining work and costs. Confirm overlap rules with the program before seeking support for related activities.
 
+## Competitive review on 27 December 2026
+
+The strongest demo is a payout decision under a cutoff. [Stellar already supports ML-DSA for smart accounts](https://stellar.org/quantum-readiness). Explain why an operator needs independent evidence of when a specific key was proven. Show the [verified payout and denial cases](../engineering/manual-testing.md) alongside the original recorded drill. Make clear that only the participating vault can pay.
+
+| Public comparison | Rust entry files inspected | Product scope |
+|---|---|---|
+| Keyvora | [Registry](../../contracts/registry/src/lib.rs) 174 lines and [vault](../../contracts/drill/src/lib.rs) 259 | Five registry calls and six vault operations plus construction. The vault consumes a seal, enforces cutoff and checks a fresh destination-bound proof. |
+| [Nebula](https://communityfund.stellar.org/submissions/recuRA0YWV9ZKYey7) | [Soroban source](https://github.com/Eshan276/nebulav2/blob/908a5cfe498c5d3c98e75a7c42172c9344e777b9/soroban/src/lib.rs) 474 lines | XMSS wallet with external proving and on-chain proof verification. SCF marks this submission Not Awarded. The record does not establish why. |
+| [Latch](https://communityfund.stellar.org/project/latch-olg) | [Contract repository](https://github.com/3K1-Labs/latch-contracts/tree/c2c7285d9c6f7033051e87c9b741deaa73f46f80) includes a 266-line smart account and 112-line ML-DSA verifier | Broader developer platform with factory, other verifiers, policies and wallet onboarding. SCF lists USD 120,000 awarded. |
+
+Counts are approximate source lines in selected files. They exclude other modules, SDKs and proving infrastructure. Repository snapshots may differ from award submissions. These are ecosystem comparisons outside the verified hackathon field.
+
+**Assessment.** Full Orbit is worth entering if eligible. A top-ten finish is plausible, a podium finish looks unlikely with read-only hosted enrollment and unavailable history. Prioritize an uncut real wallet-to-vault walkthrough and a second team's implementation. For an Instaward, scope a new chapter-backed pilot with one independent vault consuming a receipt. For SCF, collect repeat usage, integration time, denial reasons and a partner explanation of why native signers alone are insufficient. Treat these as internal targets.
+
 ## Go or stop
 
 Continue when a separate team can explain why historical evidence matters and reproduce its use. Narrow the product to migration testing if native signers remove the registry need. Stop pursuing a standalone registry grant if equivalent evidence is already available and integration teams prefer it.

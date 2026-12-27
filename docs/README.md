@@ -1,7 +1,7 @@
 # Keyvora | Prototype review
 
-**Current work** · [Phase 7 browser enrollment](engineering/browser-enrollment.md) is in local review. Installed wallet verification and independent key-handling review remain open.
-**Version** · 0.2 for review · 24 December 2026 · Stellar Hacks Full Orbit
+**Current work** · The [Cloudflare Workers preview](operations/cloudflare.md#verified-preview--27-december-2026) is deployed and verified for review. The [Phase 8 release review](engineering/release-review.md) records the remaining wallet, data and archival checks.
+**Review date** · 27 December 2026 · Stellar Hacks Full Orbit · [Manual testing and live results](engineering/manual-testing.md)
 
 Keyvora lets a Stellar testnet account holder prove control of a post-quantum signing key while the account is accessible. A separate vault uses that record to decide whether to accept a later claim. The next product question is whether a wallet or issuer would rely on this evidence.
 
