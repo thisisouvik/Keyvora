@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import drill from "../evidence/phase4/drill.json" with { type: "json" };
@@ -47,3 +48,28 @@ try {
 } finally {
   await client.close();
 }
+
+for (const [accounts, exitCode, timings] of [
+  [[drill.accounts.early, drill.accounts.early], 0, ["before"]],
+  [[drill.accounts.early, drill.accounts.missing], 1, ["before", "no-seal"]],
+  [["invalid"], 2, []],
+]) {
+  const result = spawnSync(
+    process.execPath,
+    ["apps/monitor/check.mjs", String(drill.cutoff), ...accounts],
+    { encoding: "utf8", timeout: 60000 },
+  );
+  assert.equal(result.status, exitCode, result.stderr);
+  const observations = result.stdout
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+  assert.deepEqual(
+    observations.map((record) => record.timing),
+    timings,
+  );
+}
+console.log(
+  "Monitor exit codes, duplicate accounts and live observations passed.",
+);

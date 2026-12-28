@@ -185,7 +185,8 @@ for (const engine of [chromium, firefox]) {
         base + url,
       );
     }
-    await nav("faq");
+    await get("footer a[href='/faq']").click();
+    await page.waitForURL(base + "/faq");
     const answers = get("main details");
     assert((await answers.count()) > 0);
     for (const answer of await answers.all()) {
@@ -193,9 +194,15 @@ for (const engine of [chromium, firefox]) {
       await answer.locator("p").waitFor();
       await answer.locator("summary").click();
     }
+    const standaloneLookup = await get("footer .primary").getAttribute("href") === "/check-account";
     await get("footer .primary").click();
-    await get("dialog input").waitFor();
-    await close();
+    if (standaloneLookup) {
+      await page.waitForURL(base + "/check-account");
+      await get("main input").waitFor();
+    } else {
+      await get("dialog input").waitFor();
+      await close();
+    }
     await get("header .enroll-link").click();
     if (local) {
       await page.getByRole("button", { name: /Connect Varial/ }).click();

@@ -1,10 +1,11 @@
-name: Live testnet acceptance
+name: Stellar Testnet Browser Acceptance
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser:
+    name: Verify live browser flows and hosted history
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

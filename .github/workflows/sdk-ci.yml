@@ -1,0 +1,40 @@
+name: SDK and npm Package CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  sdk:
+    name: Test and install the packed npm SDK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install --global npm@11.17.0
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - run: npm run pack:sdk
+      - name: Verify the published file layout in an isolated consumer
+        run: |
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/consumer" "$PWD"/.keyvora/keyvora-sdk-*.tgz
+          cd "$RUNNER_TEMP/consumer"
+          node --input-type=module -e 'import {inspectAccount} from "@keyvora/sdk/inspect"; if(typeof inspectAccount !== "function") process.exit(1)'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk
+          path: .keyvora/keyvora-sdk-*.tgz
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

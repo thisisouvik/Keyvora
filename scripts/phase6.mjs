@@ -73,7 +73,7 @@ try {
     await page.keyboard.press("Escape");
     await get("dialog").waitFor({ state: "hidden" });
   };
-  const routes = ["how-it-works", "recovery-drill", "developers", "faq"];
+  const routes = ["how-it-works", "recovery-drill", "developers", "check-account"];
   await page.goto(base);
   for (const slug of routes) {
     await get(`nav a[href="/${slug}"]`).click();
@@ -99,7 +99,7 @@ try {
   await page.waitForURL(base + "/developers");
   await page.waitForFunction(() => window.scrollY === 0);
   await page.goBack();
-  await page.waitForURL(base + "/faq");
+  await page.waitForURL(base + "/check-account");
   await get("header .brand").click();
   await page.waitForURL(base + "/");
   console.log(
@@ -181,10 +181,11 @@ try {
       ].map((part) => "https://stellar.expert/explorer/testnet/" + part),
     );
     await get("footer .primary").click();
-    await get("dialog input").waitFor();
-    await close();
+    await page.waitForURL(base + "/check-account");
+    await get("main input").waitFor();
     await get("footer .footer-base a").click();
     await page.waitForFunction(() => window.scrollY === 0);
+    await page.goto(base);
   };
   await footerCheck("footer");
   await get("#compare").evaluate((el) =>
@@ -238,15 +239,24 @@ try {
   await page.reload();
   await visible("Simulation rejected at ledger");
   await close();
-  await get("nav a[href='#account']").click();
-  await get("dialog input").fill("bad");
+  await get("nav a[href='/check-account']").click();
+  await page.waitForURL(base + "/check-account");
+  await get("main input").fill("bad");
   await page.keyboard.press("Enter");
   await visible("56-character");
-  await get("dialog input").fill("G" + "A".repeat(55));
+  await get("main input").fill("G" + "A".repeat(55));
   await page.keyboard.press("Enter");
   await visible("checksum");
-  await close();
   const account = drill.accounts.early;
+  if (process.argv.includes("--live")) {
+    await get("main input").fill(account);
+    await page.keyboard.press("Enter");
+    await page.waitForURL(base + "/check-account#account/" + account);
+    await visible("Live testnet ? Sealed");
+    await page.reload();
+    await visible("Live testnet ? Sealed");
+  }
+  await page.goto(base);
   const url = base + "/#account/" + account;
   if (process.argv.includes("--live")) {
     await get(".search input").fill(account);
@@ -273,8 +283,17 @@ try {
   );
   await page.keyboard.press("Escape");
   await get("nav").waitFor({ state: "hidden" });
-  await get(".menu").click();
-  await get("nav a[href='/faq']").click();
+  await page.goto(base + "/developers");
+  await get("a[href='/developers/agents#claude-code']").click();
+  await page.waitForURL(base + "/developers/agents#claude-code");
+  await get("h1").getByText("guide.").waitFor();
+  assert.equal(await get(".dev-agents img").count(), 3);
+  for (const image of await get(".dev-agents img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await image.elementHandle());
+  }
+  await shot("coding-agents");
+  await get("footer a[href='/faq']").click();
   await page.waitForURL(base + "/faq");
   await get("summary").first().click();
   await get("details[open] p").waitFor();

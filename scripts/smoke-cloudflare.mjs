@@ -9,7 +9,9 @@ const pages = [
   ["/", "Prove your key"],
   ["/how-it-works", "How it works"],
   ["/recovery-drill", "Three accounts"],
-  ["/developers", "Developers"],
+  ["/developers", "Developer docs"],
+  ["/developers/agents", "Coding agent guide"],
+  ["/check-account", "Check account"],
   ["/faq", "FAQ"],
   ["/enroll", "Signing is restricted to local review"],
 ];

@@ -21,6 +21,8 @@ for (const path of [
   "/how-it-works",
   "/recovery-drill",
   "/developers",
+  "/developers/agents",
+  "/check-account",
   "/faq",
   "/enroll",
 ]) {
@@ -51,12 +53,15 @@ for (const path of [
   );
   assert.equal(html.includes('content="noindex,'), path === "/enroll", path);
 }
-assert.equal(titles.size, 6);
+assert.equal(titles.size, 8);
 for (const path of [
   "/keyvora.svg",
   "/apple-touch-icon.png",
   "/share.png",
   "/dawn.webp",
+  "/agents/codex.png",
+  "/agents/claude.svg",
+  "/agents/cursor.svg",
 ]) {
   assert.match(
     (await request(path)).headers.get("content-type") ?? "",
@@ -64,5 +69,5 @@ for (const path of [
   );
 }
 console.log(
-  "Verified titles, canonical links, index rules, headers and brand assets for all six routes.",
+  "Verified titles, canonical links, index rules, headers and brand assets for all eight routes.",
 );

@@ -1,0 +1,32 @@
+name: Soroban Contracts CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  contracts:
+    name: Test contracts and verify pinned Wasm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked
+      - name: Build with verified Stellar CLI 30.1.0
+        run: |
+          curl -fsSL --retry 3 https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/stellar.tar.gz"
+          echo "3b63e324c205273d06bced9a629b8b797b39bd160c75badfc261cebf0fcba67b  $RUNNER_TEMP/stellar.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/stellar.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/stellar" contract build
+          git diff --exit-code Cargo.lock
+          cd target/wasm32v1-none/release
+          echo '1674ac871377cd489075cf95fbace293ae8a668c9e68549650c07bcd8f12572d  keyvora_registry.wasm' | sha256sum -c -
+          echo 'b8ffd0cba70c43a3303127fdadfce6d45351b03ddf7ca8c8fc46d6d535d649dd  keyvora_drill.wasm' | sha256sum -c -

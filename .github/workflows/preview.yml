@@ -1,4 +1,4 @@
-name: Deploy Cloudflare preview
+name: Cloudflare Preview Deployment
 on:
   workflow_dispatch:
     inputs:
@@ -13,11 +13,27 @@ concurrency:
   group: keyvora-preview
   cancel-in-progress: false
 jobs:
-  checks:
-    if: github.ref == 'refs/heads/main'
+  web:
+    if: ${{ github.ref == 'refs/heads/main' }}
     uses: ./.github/workflows/ci.yml
+  sdk:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/sdk-ci.yml
+  mcp:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/mcp-ci.yml
+  database:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/database-ci.yml
+  contracts:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/contracts-ci.yml
+  docker:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/docker-ci.yml
   deploy:
-    needs: checks
+    name: Validate and optionally publish the Worker
+    needs: [web, sdk, mcp, database, contracts, docker]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: ${{ inputs.publish && 'cloudflare-preview' || 'preview-validation' }}
@@ -37,7 +53,6 @@ jobs:
       - run: npm run test:ui -- --live --real-only
       - run: npm run cf:build -w @keyvora/web
       - run: npm run cf:check -w @keyvora/web
-      - run: npm run test:integration
       - name: Deploy the checked preview
         if: inputs.publish
         working-directory: apps/web

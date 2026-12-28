@@ -1,0 +1,29 @@
+name: Docker Container CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  containers:
+    name: Build and smoke test all Docker targets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose --profile '*' config --quiet
+      - run: docker compose --profile '*' build
+      - run: docker compose up --wait --wait-timeout 90 web
+      - run: docker compose exec -T web node --input-type=module - http://127.0.0.1:3000 < scripts/check-site.mjs
+      - run: docker compose exec -T web node -e "fetch('http://127.0.0.1:3000/').then(r=>r.text()).then(t=>require('node:assert')(t.includes('Prove your key')))"
+      - run: docker compose run --rm -T tools node --input-type=module -e 'import "@keyvora/sdk/inspect"; import "@modelcontextprotocol/sdk/server/mcp.js"'
+      - run: docker compose run --rm -T importer node --input-type=module -e 'import "./db/config.mjs"'
+      - if: always()
+        run: docker compose down
