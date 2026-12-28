@@ -8,6 +8,9 @@ execFileSync(
   process.execPath,
   [
     "node_modules/typescript/bin/tsc",
+    "--ignoreConfig",
+    "--types",
+    "node",
     "--module",
     "NodeNext",
     "--target",

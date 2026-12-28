@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 export default {
   transpilePackages: ["@keyvora/sdk"],
   poweredByHeader: false,
+  // TypeScript 7 exposes its compiler through the CLI.
+  experimental: { useTypeScriptCli: true },
   async headers() {
     return [
       {

@@ -37,6 +37,6 @@
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "playwright": "1.66.1",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   }
 }
