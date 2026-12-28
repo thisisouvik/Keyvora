@@ -32,6 +32,10 @@ const files = Object.values(exports).flatMap((p) => [
   p,
   p.replace(".js", ".d.ts"),
 ]);
+for (const file of ["LICENSE", "NOTICE"]) {
+  copyFileSync(file, out + "/" + file);
+  files.push(file);
+}
 writeFileSync(
   out + "/package.json",
   JSON.stringify(
