@@ -45,14 +45,18 @@ Store no private keys, backup material, wallet sessions, identity documents, IP 
 
 ## Reproduce Phase 5
 
-Use Node 24.19.x and run `npm ci` at the workspace root. Existing local credentials take precedence. For a fresh setup, copy [the template](../../.env.example) to `.env.local`. Choose an isolated Neon database. Supply its direct owner URL and two URLs for the same database with the exact usernames in the template. Generate a distinct 24-byte random hexadecimal password for each new role. Use the pooled host for the reader. The owner must be able to create roles. Existing roles keep their passwords.
+Use Node 24.19.x and run `npm ci` at the workspace root. Existing local credentials take precedence. For a fresh setup, copy [the template](../../.env.example) to `.env.local`. Choose the intended Neon branch and database in the Neon console before copying any URLs. Supply its direct owner URL and two URLs for that same endpoint and database with the exact usernames in the template. Generate a distinct 24-byte random hexadecimal password for each new role. Use the pooled host for the reader. The owner must be able to create roles. Existing roles keep their passwords.
 
 Copy only the `DATABASE_URL` line to `apps/web/.env.local`. Only this reader value belongs in a future Vercel server environment. Keep owner and importer access local. Set `KEYVORA_PASSWORD` separately in the shell for the encrypted CLI. Never prefix credentials with `NEXT_PUBLIC_`.
 
-1. Run `npm run db:migrate` to create roles, apply [migration 001](../../db/001_history.sql) and confirm both logins. Repeating it preserves event history.
+1. Run `npm run db:migrate` to create missing roles, apply the [Drizzle baseline](../../db/drizzle/0000_history.sql), seed the pinned deployments and verify both role logins and permissions. Drizzle tracks the baseline in `drizzle.__drizzle_migrations`. The original [SQL baseline](../../db/001_history.sql) is retained for Phase 5 evidence. The new migration supports both a fresh database and an existing Keyvora schema. Repeating it preserves events and checkpoints.
 2. Run `npm run db:import` manually until both streams reach the observed head. Each run covers up to 5,000 ledgers per contract. A full 1,000-event response halves the ledger window. A saturated single ledger or malformed event stops the job before advancing that interval. Investigate before retrying. The checkpoint uses complete ledgers instead of a mid-page RPC cursor.
 3. Run `npm run db:verify` on the isolated rehearsal database while deployment events remain available and the importer is idle. This advances checkpoints, repeats the first page, checks rollback and rewrites the verification report. If a comparison fails, disable the reader environment until a verified rebuild succeeds.
 4. Run `npm run build` then `npm run test:api` for the local production API checks. Use `npm run dev` for manual reads. The test uses the Phase 4 fixture addresses and rewrites masked responses.
+
+### Migration troubleshooting
+
+If you see `NEON_ENDPOINT_OR_DATABASE_MISMATCH`, get the direct owner URL from the branch that supplies the importer and web reader credentials. The pooled reader host can have a `-pooler` suffix. A different endpoint ID or database name means it is a separate target. `MIGRATION_REQUIRES_DIRECT_CONNECTION` means the owner connection uses the pooler. Save the corrected URL in the root `.env.local`. Migrations use a session lock, so run them from the root with the direct owner URL. Add future SQL changes as new entries in [the Drizzle journal](../../db/drizzle/meta/_journal.json). Keep applied migration files immutable.
 
 The API returns projected state as of `indexedThrough`. Missing records and gaps yield `unknown`. The health endpoint marks a gap, absent import, backwards head or more than 60 ledgers of lag as degraded. Refresh manually before demos. Each warm route instance permits 120 requests per minute across visitors. This limit does not coordinate across instances.
 
