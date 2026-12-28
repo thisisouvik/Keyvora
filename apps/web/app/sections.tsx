@@ -64,17 +64,18 @@ export function Navigation({ section }: { section?: Section }) {
         {open ? "×" : "☰"}
       </button>
       <nav id="nav" className={open ? "open" : ""} aria-label="Main">
-        {Object.entries(pages).map(([id, title]) => (
-          <NextLink
-            key={id}
-            href={`/${id}`}
-            aria-current={section === id ? "page" : undefined}
-            onClick={() => toggle(false)}
-          >
-            {title}
-          </NextLink>
-        ))}
-        <a href="#account">Check account</a>
+        {Object.entries(pages)
+          .filter(([id]) => id !== "faq")
+          .map(([id, title]) => (
+            <NextLink
+              key={id}
+              href={`/${id}`}
+              aria-current={section === id ? "page" : undefined}
+              onClick={() => toggle(false)}
+            >
+              {title}
+            </NextLink>
+          ))}
       </nav>
     </header>
   );
@@ -236,7 +237,7 @@ export function Resources({
   const endpoint = `/api/v1/accounts/${address}/live`;
   return (
     <>
-      {(!section || section === "developers") && (
+      {!section && (
         <section className="resources" id="developers">
           <div>
             <small>Developers</small>

@@ -1,0 +1,215 @@
+.dev-docs, .account-page {
+  width: min(1220px, calc(100% - 2 * var(--space)));
+  margin-inline: auto;
+}
+.dev-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 78px);
+  padding: clamp(26px, 5vw, 78px);
+  border: 1px solid #3b3221;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at top right, #a67a222e, transparent 65%),
+    linear-gradient(155deg, #17140d, #0b0a09 68%);
+}
+.dev-hero h1, .account-page h1 {
+  font-size: clamp(48px, 7.2vw, 106px);
+  margin: 18px 0;
+}
+.dev-hero h1 em, .account-page h1 em {
+  color: var(--accent);
+}
+.dev-hero p {
+  max-width: 38ch;
+  margin: 0;
+}
+.dev-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 27px;
+}
+.dev-sample.sample {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.dev-sample.sample > div {
+  display: block;
+}
+.dev-sample.sample p {
+  padding: 10px 4px 0;
+}
+.dev-body {
+  display: grid;
+  grid-template-columns: minmax(150px, 218px) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 76px);
+  margin-block: clamp(30px, 6vw, 88px);
+}
+.dev-body aside {
+  align-self: start;
+  display: grid;
+  position: sticky;
+  top: 100px;
+  gap: 5px;
+  border-left: 1px solid #423622;
+  padding-left: 16px;
+}
+.dev-body aside a {
+  padding: 8px 0;
+  width: fit-content;
+  font-size: 14px;
+}
+.dev-body section {
+  scroll-margin-top: 22px;
+  border-bottom: 1px solid #352c23;
+  padding-bottom: 34px;
+  margin-bottom: 34px;
+  min-width: 0;
+}
+.dev-body section:last-child {
+  margin-bottom: 0;
+}
+.dev-body h2 {
+  font-size: clamp(28px, 4vw, 48px);
+  margin-bottom: 10px;
+}
+.dev-body p {
+  max-width: 68ch;
+}
+.dev-code {
+  min-width: 0;
+  margin-block: 16px;
+  background: #0e0d0c;
+  border: 1px solid #3e3427;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.dev-code > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #3e3427;
+  background: #1c1710;
+  font-size: 12px;
+}
+.dev-code button {
+  color: var(--accent);
+  min-height: 36px;
+  padding: 0 5px;
+}
+.dev-code pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dev-code pre code, .dev-sample.sample .dev-code code {
+  border: 0;
+  padding: 0;
+  text-transform: none;
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.dev-reference {
+  display: grid;
+  gap: 6px;
+}
+.dev-reference dt {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.dev-reference dd {
+  margin: 0 0 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.dev-agents {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.dev-body .dev-agents {
+  grid-template-columns: repeat(auto-fit, minmax(174px, 1fr));
+}
+.dev-agents a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid #494030;
+  border-radius: 12px;
+  background: #15120e;
+}
+.dev-agents a:hover {
+  border-color: var(--accent);
+}
+.dev-agents img, .dev-agent-heading img {
+  object-fit: contain;
+}
+.dev-agents strong, .dev-agents small {
+  display: block;
+  line-height: 1.45;
+}
+.dev-agents small {
+  color: var(--muted);
+}
+.dev-agents a > span:last-child {
+  color: var(--accent);
+}
+.dev-agent-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dev-guide {
+  grid-template-columns: minmax(0, 1.3fr) minmax(210px, .7fr);
+}
+.account-page {
+  max-width: 840px;
+  margin-bottom: 60px;
+  padding: clamp(20px, 5vw, 54px);
+  border: 1px solid #3b3221;
+  border-radius: 24px;
+  background: #13110d;
+}
+.account-page form {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.account-page input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  background: #0a0a09;
+  border: 1px solid #77776f;
+  border-radius: 6px;
+}
+.account-page :is(button.link, a.link, output) {
+  display: block;
+  margin-top: 14px;
+  text-align: left;
+}
+@media (max-width: 767px) {
+  .dev-hero, .dev-body, .dev-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dev-body aside {
+    position: static;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+}

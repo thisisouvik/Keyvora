@@ -8,7 +8,7 @@ export default function Page() {
     <>
       <header>
         <Brand />
-        <a className="check" href="/#account">
+        <a className="check" href="/check-account">
           Check account
         </a>
       </header>

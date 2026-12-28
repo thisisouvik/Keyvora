@@ -36,6 +36,8 @@ It emits one JSON object per unique account. Exit 0 means all seals predate the 
 
 ## Connect an MCP client
 
+The website includes a developer hub at `/developers` and an [agent setup guide](coding-agents.md) at `/developers/agents`.
+
 After `npm ci`, add this entry to the client's stdio configuration. Replace the path with your checkout. Run Node directly so npm banners cannot corrupt protocol output.
 
 ```json

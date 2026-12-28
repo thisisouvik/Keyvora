@@ -1,8 +1,30 @@
-# Keyvora
+<p align="center">
+  <img src="apps/web/public/keyvora.svg" width="88" height="88" alt="Keyvora logo">
+</p>
 
-**Prove control of a key before a freeze. Test a payout afterward.**
+<h1 align="center">Keyvora</h1>
 
-[Open Keyvora](https://keyvora-preview.souvikmandals10.workers.dev) · [Run a live drill](https://keyvora-preview.souvikmandals10.workers.dev/recovery-drill#live) · [Explore the contracts](contracts) · [Apache 2.0](LICENSE)
+<p align="center"><strong>Prove control of a key before a freeze. Test a payout afterward.</strong></p>
+
+<p align="center">
+  <a href="https://keyvora-preview.souvikmandals10.workers.dev"><img src="https://img.shields.io/badge/Live_preview-Stellar_testnet-ffda32?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=111111" alt="Open the live Stellar testnet deployment"></a>
+  <!-- Wrap the demo video badge in a link when the video is published. -->
+  <img src="https://img.shields.io/badge/Demo_video-Coming_soon-404040?style=for-the-badge&amp;logo=youtube&amp;logoColor=white" alt="Demo video coming soon">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Stellar%20%2F%20Soroban-24292f?style=flat-square&amp;logo=stellar&amp;logoColor=white" alt="Stellar and Soroban">
+  <img src="https://img.shields.io/badge/Rust-24292f?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/Next.js-24292f?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/TypeScript-24292f?style=flat-square&amp;logo=typescript&amp;logoColor=5ea7ff" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Neon_Postgres-24292f?style=flat-square&amp;logo=postgresql&amp;logoColor=62e4a3" alt="Neon Postgres">
+  <img src="https://img.shields.io/badge/Drizzle-24292f?style=flat-square&amp;logo=drizzle&amp;logoColor=d5f254" alt="Drizzle ORM">
+  <img src="https://img.shields.io/badge/Cloudflare_Workers-24292f?style=flat-square&amp;logo=cloudflare&amp;logoColor=ffad5c" alt="Cloudflare Workers">
+  <img src="https://img.shields.io/badge/Docker-24292f?style=flat-square&amp;logo=docker&amp;logoColor=69b8ff" alt="Docker">
+  <img src="https://img.shields.io/badge/GitHub_Actions-24292f?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions">
+</p>
+
+[Run a live drill](https://keyvora-preview.souvikmandals10.workers.dev/recovery-drill#live) ? [Explore the contracts](contracts) ? [Apache 2.0](LICENSE)
 
 ![Keyvora desktop home with an account search and a Stellar testnet indicator](docs/assets/keyvora-home.webp)
 
@@ -187,9 +209,9 @@ Run the release check in a Git checkout after building. For contracts use `cargo
 
 ## Optional history and hosting
 
-[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and pushes to main run CI. A manual release from main reruns checks before deploying the Cloudflare preview. Live acceptance is a separate read-only workflow.
+[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and pushes to main run separate workflows for the web and CLI, npm SDK, MCP and monitor, Drizzle migrations, Soroban contracts, and Docker. A manual release from main reruns all six checks before deploying the Cloudflare preview. Live browser acceptance is a separate read-only workflow.
 
-Follow [Neon setup](docs/api/08-data.md#reproduce-phase-5) on an isolated database. Copy [.env.example](.env.example) to `.env.local` at the root. Configure direct `MIGRATION_DATABASE_URL` and `IMPORT_DATABASE_URL` locally. Give only the pooled reader `DATABASE_URL` to `apps/web/.env.local`. Run `npm run db:migrate`, then repeat `npm run db:import` until both streams catch up. Restart the web server. Check `/api/v1/health` before relying on history.
+Follow [Neon setup](docs/api/08-data.md#reproduce-phase-5) on an isolated database. Copy [.env.example](.env.example) to `.env.local` at the root. Configure direct `MIGRATION_DATABASE_URL` and `IMPORT_DATABASE_URL` locally for the same Neon endpoint and database as the pooled reader. Give only the pooled reader `DATABASE_URL` to `apps/web/.env.local`. Run `npm run db:migrate` to apply the Drizzle migrations, then repeat `npm run db:import` until both streams catch up. Restart the web server. Check `/api/v1/health` before relying on history.
 
 The Cloudflare Workers preview runs the Next.js app through OpenNext. It uses the optional Neon reader for indexed history and retains direct Stellar testnet reads. See the [Cloudflare build, deployment and rollback guide](docs/operations/cloudflare.md).
 

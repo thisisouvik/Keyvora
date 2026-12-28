@@ -5,7 +5,9 @@ import { pages, type Section } from "../pages";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return Object.keys(pages).map((section) => ({ section }));
+  return Object.keys(pages)
+    .filter((section) => section !== "developers")
+    .map((section) => ({ section }));
 }
 type Props = { params: Promise<{ section: Section }> };
 export async function generateMetadata({ params }: Props) {

@@ -3,22 +3,28 @@ import { pages, type Section } from "./pages";
 
 export const origin = "https://keyvora-preview.souvikmandals10.workers.dev";
 const descriptions = {
+  "check-account":
+    "Look up a public Stellar testnet account and verify its current Keyvora proof-of-possession record.",
+  "developers/agents":
+    "Connect the Keyvora MCP server to Codex, Claude Code or Cursor and inspect public Stellar testnet accounts.",
   home: "Check a post-quantum key receipt and run a live Stellar testnet vault drill. Compare early, late and missing proofs before a payout.",
   "how-it-works":
     "See how a Stellar account binds an ML-DSA-65 key, seals proof of possession and presents a fresh proof to a Soroban vault.",
   "recovery-drill":
     "Deploy a disposable Stellar testnet vault, freeze deposits and test a 1 XLM claim with an early, late or missing seal.",
   developers:
-    "Read live Keyvora registry records through Stellar RPC and inspect indexed enrollment events with the Keyvora API.",
+    "Integrate Keyvora on Stellar testnet with the TypeScript SDK, HTTP API, CLI monitor and MCP server.",
   faq: "Understand Keyvora testnet enrollment, backup loss, proof timing, registry receipts and the limits of vault recovery.",
   enroll:
     "Enroll a disposable Stellar testnet account in local review using Varial and an encrypted key backup.",
 };
-export function metadataFor(route: Section | "home" | "enroll"): Metadata {
+export function metadataFor(
+  route: Section | "home" | "enroll" | "developers/agents",
+): Metadata {
   const title =
     route === "home"
       ? "Keyvora · Post-quantum key verification on Stellar testnet"
-      : `${route === "enroll" ? "Enroll a key" : pages[route]} · Keyvora · Stellar testnet`;
+      : `${route === "enroll" ? "Enroll a key" : route === "developers/agents" ? "Coding agent guide" : pages[route]} · Keyvora · Stellar testnet`;
   const description = descriptions[route];
   const url = route === "home" ? "/" : `/${route}`;
   const images = [

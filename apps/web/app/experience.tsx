@@ -6,6 +6,7 @@ import { pages, type Section } from "./pages";
 import Scene from "./scene";
 import { Events, Example } from "./events";
 import { LiveDrill } from "./live-drill";
+import { AgentGuide, DeveloperDocs } from "./developers";
 
 type Role = "early" | "missing" | "late";
 const roles: Role[] = ["early", "missing", "late"];
@@ -140,7 +141,15 @@ function DrillReceipt({ role }: { role: Role }) {
   );
 }
 
-function Lookup({ address, contract }: { address: string; contract: string }) {
+function Lookup({
+  address,
+  contract,
+  standalone = false,
+}: {
+  address: string;
+  contract: string;
+  standalone?: boolean;
+}) {
   const [value, setValue] = useState(address);
   const [error, setError] = useState("");
   const [data, setData] = useState<Data | null>(null);
@@ -219,7 +228,13 @@ function Lookup({ address, contract }: { address: string; contract: string }) {
   return (
     <>
       <small>Stellar testnet · Registry</small>
-      <h2 id="title">Check account</h2>
+      {standalone ? (
+        <h1 className="page-title">
+          Check <em>account.</em>
+        </h1>
+      ) : (
+        <h2 id="title">Check account</h2>
+      )}
       <p>
         Look up a public Stellar address to check its post-quantum key record.
       </p>
@@ -355,9 +370,11 @@ function Lookup({ address, contract }: { address: string; contract: string }) {
 export default function Experience({
   contract,
   section,
+  agentGuide = false,
 }: {
   contract: string;
   section?: Section;
+  agentGuide?: boolean;
 }) {
   const Heading = section ? "h1" : "h2";
   const [route, setRoute] = useState("");
@@ -368,6 +385,10 @@ export default function Experience({
       const key = location.hash.slice(1);
       const modal = dialog.current;
       if (!modal) return;
+      if (section === "check-account") {
+        setRoute(/^account\/[A-Z2-7]{1,56}$/.test(key) ? key : "");
+        return;
+      }
       if (
         roles.some((role) => key === `receipt/${role}`) ||
         key === "account" ||
@@ -390,7 +411,7 @@ export default function Experience({
     window.addEventListener("hashchange", sync);
     sync();
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [section]);
   function close() {
     // Finish navigation before returning focus, including rapid Escape and reopen.
     location.replace("#overview");
@@ -463,6 +484,22 @@ export default function Experience({
             <Example />
           </section>
         )}
+        {section === "check-account" && (
+          <section className="account-page" aria-label="Account lookup">
+            <Lookup
+              key={route}
+              address={route.slice(8)}
+              contract={contract}
+              standalone
+            />
+          </section>
+        )}
+        {section === "developers" &&
+          (agentGuide ? (
+            <AgentGuide address={drill.accounts.early} />
+          ) : (
+            <DeveloperDocs address={drill.accounts.early} />
+          ))}
         <Resources section={section} address={drill.accounts.early} />
       </main>
       <footer>
@@ -473,7 +510,7 @@ export default function Experience({
               Post-quantum key verification and a recovery drill on Stellar
               testnet.
             </p>
-            <a className="primary" href="#account">
+            <a className="primary" href="/check-account">
               Check account <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -532,13 +569,14 @@ export default function Experience({
         >
           ×
         </button>
-        {route &&
+        {section !== "check-account" &&
+          route &&
           (route.startsWith("receipt/") ? (
             <DrillReceipt role={route.slice(8) as Role} />
           ) : (
             <Lookup key={route} address={route.slice(8)} contract={contract} />
           ))}
-        {route.includes("/") && (
+        {section !== "check-account" && route.includes("/") && (
           <Copy label="Copy receipt link" value={window.location.href} />
         )}
       </dialog>
