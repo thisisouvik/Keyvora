@@ -6,7 +6,7 @@
   margin: auto;
   padding: clamp(110px, 18vh, 200px) 5vw 70px;
   align-items: start;
-  background: radial-gradient(ellipse at 20% 30%, #41223b55, transparent 58%);
+  background: radial-gradient(ellipse at 20% 30%, #40351355, transparent 58%);
 }
 .enroll > div {
   min-width: 0;
@@ -20,13 +20,13 @@
 }
 .enroll p {
   margin-block: 16px;
-  color: #d0c8d1;
+  color: var(--muted);
   line-height: 1.6;
   max-width: 42ch;
 }
 .enroll-card {
-  background: #100e14;
-  border: 1px solid #362d3c;
+  background: var(--ink);
+  border: 1px solid #474740;
   border-radius: 24px;
   padding: clamp(18px, 3vw, 38px);
   overflow-wrap: anywhere;
@@ -46,7 +46,7 @@
   font-size: 14px;
   line-height: 1.5;
   margin: 16px 0;
-  color: #f0d2e5;
+  color: var(--accent);
 }
 .enroll code {
   font-size: 14px;
@@ -62,8 +62,8 @@
 .enroll input:not([type="checkbox"]) {
   display: block;
   width: 100%;
-  background: #08070b;
-  border: 1px solid #514456;
+  background: #0a0a09;
+  border: 1px solid #77776f;
   border-radius: 10px;
   padding: 12px;
   margin-top: 6px;

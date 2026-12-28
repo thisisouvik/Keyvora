@@ -1,7 +1,8 @@
 import { Brand } from "../sections";
 import Enrollment from "./form";
 import "./style.css";
-export const metadata = { title: "Enroll a key · Keyvora · Stellar testnet" };
+import { metadataFor } from "../seo";
+export const metadata = metadataFor("enroll");
 export default function Page() {
   return (
     <>

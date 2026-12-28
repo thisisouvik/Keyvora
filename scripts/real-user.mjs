@@ -80,6 +80,22 @@ for (const engine of [chromium, firefox]) {
   try {
     await page.goto(base);
     await layout();
+    const gold = "rgb(255, 218, 50)";
+    for (const selector of [".enroll-link", ".search button"]) {
+      const button = get(selector);
+      await button.waitFor();
+      assert.equal(
+        await button.evaluate((el) => getComputedStyle(el).backgroundColor),
+        gold,
+        selector,
+      );
+    }
+    assert.equal(
+      await get("h1 em")
+        .first()
+        .evaluate((el) => getComputedStyle(el).color),
+      gold,
+    );
     if (chrome) {
       await get(".pause").click();
       await page.reload();

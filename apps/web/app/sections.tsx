@@ -1,21 +1,13 @@
 "use client";
 import NextLink from "next/link";
+import Image from "next/image";
 import { pages, type Section } from "./pages";
 import { useEffect, useRef, useState } from "react";
 
 export function Brand() {
   return (
     <a className="brand" href="/">
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M2 4h6v24H2zM10 16 21 4h8L18 16l11 12h-8z" />
-        <path d="M26 10q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="#ffc7e3" />
-      </svg>
+      <Image unoptimized src="/keyvora.svg" width={36} height={36} alt="" />
       Keyvora
     </a>
   );

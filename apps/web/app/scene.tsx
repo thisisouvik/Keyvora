@@ -42,8 +42,8 @@ export default function Scene({ covered }: { covered: boolean }) {
     const reduced = matchMedia(
       "(prefers-reduced-motion: reduce), (max-height: 520px)",
     );
-    const blue = glow("#bda7ff"),
-      red = glow("#ff5368");
+    const whiteGlow = glow("#ffffff"),
+      goldGlow = glow("#ffda32");
     let w = 0,
       h = 0,
       frame = 0,
@@ -139,7 +139,7 @@ export default function Scene({ covered }: { covered: boolean }) {
               (0.52 + 0.48 * p);
           mesh.push([x, y]);
           ctx.globalAlpha = p * 0.095;
-          ctx.strokeStyle = "#9dbbff";
+          ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 0.7;
           ctx.beginPath();
           for (const d of [1, 17, 18])
@@ -150,7 +150,7 @@ export default function Scene({ covered }: { covered: boolean }) {
           ctx.stroke();
           if (i % 13 === 0) {
             ctx.globalAlpha = p * 0.8;
-            ctx.drawImage(blue, x - 11, y - 11, 22, 22);
+            ctx.drawImage(whiteGlow, x - 11, y - 11, 22, 22);
           }
         }
         ctx.restore();
@@ -195,9 +195,9 @@ export default function Scene({ covered }: { covered: boolean }) {
                 (1 - fade) *
                 (0.54 + 0.45 * sin(i + t * 1.8)) *
                 (m.depth * 0.7 + 0.3);
-              ctx.drawImage(i % 3 ? red : blue, X - 5, Y - 5, 10, 10);
+              ctx.drawImage(i % 3 ? goldGlow : whiteGlow, X - 5, Y - 5, 10, 10);
               const radius = 0.6 + m.depth * 1.35;
-              ctx.fillStyle = "#ffe5f4";
+              ctx.fillStyle = "#ffffff";
               ctx.fillRect(X, Y, radius, radius);
             }
           }
@@ -221,7 +221,7 @@ export default function Scene({ covered }: { covered: boolean }) {
           const alpha = fade * (0.55 + 0.39 * z) * (0.8 + 0.2 * cos(3 * t + i));
           if (z > 0) {
             ctx.globalAlpha = alpha * (0.35 + hot * 0.45);
-            ctx.strokeStyle = hot > 0.25 ? "#ff7087" : "#91b5ff";
+            ctx.strokeStyle = hot > 0.25 ? "#ffda32" : "#ffffff";
             ctx.lineWidth = 0.65;
             ctx.beginPath();
             for (const d of [34, 55])
@@ -233,7 +233,7 @@ export default function Scene({ covered }: { covered: boolean }) {
             const size = (14 + hot * 30) * scale;
             ctx.globalAlpha = alpha * 0.75;
             ctx.drawImage(
-              hot > 0.26 ? red : blue,
+              hot > 0.26 ? goldGlow : whiteGlow,
               X - size / 2,
               Y - size / 2,
               size,
@@ -242,7 +242,7 @@ export default function Scene({ covered }: { covered: boolean }) {
           }
           const size = (1.36 + z * 0.68) * scale;
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = hot > 0.26 ? "#ffaca4" : "#cce0ff";
+          ctx.fillStyle = hot > 0.26 ? "#ffda32" : "#ffffff";
           ctx.fillRect(X - size / 2, Y - size / 2, size, size);
         }
         for (let i = 0; fade > 0 && i < 400; i++) {
@@ -255,7 +255,7 @@ export default function Scene({ covered }: { covered: boolean }) {
           const size = scale * 18;
           ctx.globalAlpha = fade * 0.11;
           ctx.drawImage(
-            blue,
+            whiteGlow,
             cx + R * cos(angle) - size / 2,
             cy + R * sin(angle) - size / 2,
             size,

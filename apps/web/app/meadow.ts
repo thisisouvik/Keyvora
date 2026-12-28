@@ -45,7 +45,7 @@ export function meadow(
       0.45 * cos(x * 0.031 - t * 1.8 + blade.phase);
     const size = h * blade.length;
     const lean = size * (0.92 + 0.38 * wind + 0.32 * blade.depth);
-    ctx.strokeStyle = blade.phase > 3 ? "#ff92bc" : "#e194ff";
+    ctx.strokeStyle = blade.phase > 3 ? "#ffda32" : "#ffffff";
     ctx.globalAlpha = (0.105 + 0.07 * wind) * (1 - p);
     ctx.beginPath();
     ctx.moveTo(x, y);

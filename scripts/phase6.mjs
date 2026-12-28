@@ -292,40 +292,45 @@ try {
   await shot("mobile-receipt");
   await close();
   assert.equal(await get(".pause").isVisible(), false);
-  let mode = "pending";
-  const fixture = {
-    network: "testnet",
-    contract: drill.registry,
-    address: account,
-    record: {
-      revision: "1",
-      commitment: "a".repeat(64),
-      details: { bound: { time: "1798112029", ledger: 100 }, sealed: null },
-    },
-  };
-  await page.route("**/api/v1/accounts/**", (r) => {
-    const live = r.request().url().endsWith("/live");
-    if (mode === "offline" || (live && mode === "stale"))
-      return r.fulfill({ status: 503, json: {} });
-    return r.fulfill({
-      json: live
-        ? { ...fixture, ledger: 105 }
-        : {
-            ...fixture,
-            gap: true,
-            indexedThrough: 101,
-            lastImport: "2026-12-24T11:00:00Z",
-          },
+  if (process.argv.includes("--real-only")) {
+    await page.goto(url);
+    await visible("Live testnet · Sealed");
+  } else {
+    let mode = "pending";
+    const fixture = {
+      network: "testnet",
+      contract: drill.registry,
+      address: account,
+      record: {
+        revision: "1",
+        commitment: "a".repeat(64),
+        details: { bound: { time: "1798112029", ledger: 100 }, sealed: null },
+      },
+    };
+    await page.route("**/api/v1/accounts/**", (r) => {
+      const live = r.request().url().endsWith("/live");
+      if (mode === "offline" || (live && mode === "stale"))
+        return r.fulfill({ status: 503, json: {} });
+      return r.fulfill({
+        json: live
+          ? { ...fixture, ledger: 105 }
+          : {
+              ...fixture,
+              gap: true,
+              indexedThrough: 101,
+              lastImport: "2026-12-24T11:00:00Z",
+            },
+      });
     });
-  });
-  await page.goto(url);
-  await visible("Live testnet · Pending");
-  mode = "stale";
-  await get("dialog form button").click();
-  await visible("Coverage is incomplete");
-  mode = "offline";
-  await get("dialog form button").click();
-  await visible("Verification unavailable");
+    await page.goto(url);
+    await visible("Live testnet · Pending");
+    mode = "stale";
+    await get("dialog form button").click();
+    await visible("Coverage is incomplete");
+    mode = "offline";
+    await get("dialog form button").click();
+    await visible("Verification unavailable");
+  }
   await page.setViewportSize({ width: 320, height: 650 });
   assert(
     await page.evaluate(
@@ -336,9 +341,7 @@ try {
     await get("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
   );
   assert.deepEqual(errors, []);
-  console.log(
-    "Deep link, invalid address, mobile, reduced motion, pending, stale and offline passed",
-  );
+  console.log("Deep link, invalid address, mobile and reduced motion passed");
 } finally {
   server.kill();
   await closed;

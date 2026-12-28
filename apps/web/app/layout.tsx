@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import "./style.css";
+import { origin } from "./seo";
 const sans = localFont({
   src: "../../../docs/assets/geist-latin.woff2",
   variable: "--sans",
@@ -18,10 +19,11 @@ const mono = localFont({
   weight: "100 900",
 });
 export const metadata = {
-  title: "Keyvora · Stellar testnet",
-  description:
-    "Inspect a post-quantum key receipt and compare three outcomes from a Stellar test vault.",
+  metadataBase: new URL(origin),
+  icons: { icon: "/keyvora.svg", apple: "/apple-touch-icon.png" },
+  applicationName: "Keyvora",
 };
+export const viewport = { themeColor: "#10100e" };
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html
