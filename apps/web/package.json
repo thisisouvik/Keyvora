@@ -17,13 +17,13 @@
     "@opennextjs/cloudflare": "1.21.2",
     "@stellar/stellar-sdk": "17.5.0",
     "@stellar/varial-sdk": "7.0.0",
-    "next": "16.5.2",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "wrangler": "4.177.0"
   },
   "devDependencies": {
-    "@types/react": "19.2.17",
-    "@types/react-dom": "19.2.3"
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
   }
 }
