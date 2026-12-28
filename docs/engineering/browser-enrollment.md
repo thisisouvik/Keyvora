@@ -1,6 +1,6 @@
 # Phase 7 · Browser enrollment
 
-[Engineering](README.md) / [Phase reviews](../plan/14-phase-reviews.md)
+[Engineering](README.md) / [manual test guide](../engineering/manual-testing.md)
 
 **Local review only.** The browser integration uses `@stellar/varial-sdk` 7.0.0. The automated rehearsal uses the actual SDK with a simulated extension, a disposable signing account and the real testnet registry. An installed wallet walkthrough and independent key-handling review remain open. Keep hosted signing disabled.
 

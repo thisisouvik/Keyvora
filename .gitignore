@@ -21,3 +21,36 @@ packages/sdk/dist/
 next-env.d.ts
 
 evidence/*
+
+# Local credentials and machine-specific tooling
+.npmrc
+.codex/
+.agents/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tgz
+*.zip
+coverage/
+test-results/
+playwright-report/
+
+# Private planning, review history and commercial work
+/AGENTS.md
+/docs/plan/
+/docs/discussion/
+/docs/product/13-funding.md
+/docs/product/business-model.md
+/docs/product/launch-and-maintenance.md
+/docs/product/platform-roadmap.md
+
+# Design studies, campaign exports and research working data
+/docs/design/design.md
+/docs/design/brand-kit.md
+/docs/assets/brand/
+/docs/assets/hero.png
+/docs/assets/drill.png
+/docs/assets/keyvora-motion.webp
+/docs/research/scf-project-colors.csv
+/scripts/brand.mjs

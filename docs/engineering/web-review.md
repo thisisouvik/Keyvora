@@ -1,6 +1,6 @@
 # Phase 6 web review
 
-[Engineering](README.md) · [Phase decisions](../plan/14-phase-reviews.md)
+[Engineering](README.md) · [manual test guide](../engineering/manual-testing.md)
 
 1. Run the [local quickstart](../api/quickstart.md). Choose Check account and the multi-revision example. Inspect an indexed event, open its testnet transaction and move between older and newer pages.
 2. Scroll to the recorded drill. Compare the [three real outcomes](../../evidence/phase4/README.md) with the synthetic slider at 499, 500 and 501. A seal at the cutoff fails the timing test.
