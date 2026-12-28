@@ -1,0 +1,83 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install --global npm@11.17.0
+      - run: npm ci --no-fund --no-audit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: node scripts/verify-phase2.mjs
+      - run: node scripts/verify-drill.mjs
+      - run: npm run build
+      - run: node scripts/smoke.mjs
+      - run: node scripts/release-check.mjs
+      - run: npm run pack:sdk
+      - name: Verify the published file layout in an isolated consumer
+        run: |
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/consumer" "$PWD"/.keyvora/keyvora-sdk-*.tgz
+          cd "$RUNNER_TEMP/consumer"
+          node --input-type=module -e 'import {inspectAccount} from "@keyvora/sdk/inspect"; if(typeof inspectAccount !== "function") process.exit(1)'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk
+          path: .keyvora/keyvora-sdk-*.tgz
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked
+      - name: Build with verified Stellar CLI 30.1.0
+        run: |
+          curl -fsSL --retry 3 https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/stellar.tar.gz"
+          echo "3b63e324c205273d06bced9a629b8b797b39bd160c75badfc261cebf0fcba67b  $RUNNER_TEMP/stellar.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/stellar.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/stellar" contract build
+          git diff --exit-code Cargo.lock
+          cd target/wasm32v1-none/release
+          echo '1674ac871377cd489075cf95fbace293ae8a668c9e68549650c07bcd8f12572d  keyvora_registry.wasm' | sha256sum -c -
+          echo 'b8ffd0cba70c43a3303127fdadfce6d45351b03ddf7ca8c8fc46d6d535d649dd  keyvora_drill.wasm' | sha256sum -c -
+
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose --profile '*' config --quiet
+      - run: docker compose --profile '*' build
+      - run: docker compose up --wait --wait-timeout 90 web
+      - run: docker compose exec -T web node --input-type=module - http://127.0.0.1:3000 < scripts/check-site.mjs
+      - run: docker compose exec -T web node -e "fetch('http://127.0.0.1:3000/').then(r=>r.text()).then(t=>require('node:assert')(t.includes('Prove your key')))"
+      - run: docker compose run --rm -T tools node --input-type=module -e 'import "@keyvora/sdk/inspect"; import "@modelcontextprotocol/sdk/server/mcp.js"'
+      - run: docker compose run --rm -T importer node --input-type=module -e 'import "./db/config.mjs"'
+      - if: always()
+        run: docker compose down

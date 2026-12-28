@@ -1,0 +1,37 @@
+name: keyvora
+x-runtime: &runtime
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m
+
+services:
+  web:
+    <<: *runtime
+    image: keyvora-web:local
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:${KEYVORA_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+  importer:
+    <<: *runtime
+    profiles: [history]
+    image: keyvora-importer:local
+    build:
+      context: .
+      target: importer
+    environment:
+      IMPORT_DATABASE_URL: ${IMPORT_DATABASE_URL:-}
+  tools:
+    <<: *runtime
+    profiles: [tools]
+    image: keyvora-tools:local
+    build:
+      context: .
+      target: tools
+    stdin_open: true

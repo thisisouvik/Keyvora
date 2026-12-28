@@ -1,0 +1,69 @@
+# CI, containers and preview releases
+
+[Operations](README.md) · [Cloudflare runbook](cloudflare.md) · [Neon setup](../api/08-data.md)
+
+## What runs
+
+| Workflow | Trigger | Checks and outputs |
+|---|---|---|
+| [CI](../../.github/workflows/ci.yml) | Pull requests, pushes to main and preview release calls | Node checks, offline evidence, web build, HTTP smoke, release hygiene, clean SDK installation, Rust tests, pinned Wasm hashes and three Docker targets. The SDK tarball is a seven-day artifact. |
+| [Live testnet acceptance](../../.github/workflows/acceptance.yml) | Manual | Reads the pinned contracts, checks SDK and MCP, runs the real-only local Chrome flow and checks preview Chrome and Firefox with Neon. A testnet reset or unavailable reader can fail this run. |
+| [Deploy Cloudflare preview](../../.github/workflows/preview.yml) | Manual from main, dry run by default | Rechecks the selected commit, builds OpenNext without dotenv files, runs a dry run and live integration checks, then deploys only keyvora-preview when publish is selected. HTTP, metadata and freshness checks follow. |
+
+Pull requests get read-only repository access. These workflows never publish to npm, submit testnet transactions, deploy contracts, migrate databases or start a scheduled importer. The Cloudflare release uses OpenNext. Docker provides an independent Linux runtime for self-hosting and testing.
+
+## Dependency maintenance
+
+[Dependabot](../../.github/dependabot.yml) checks npm workspaces, Cargo, GitHub Actions and Docker each Monday in Asia/Kolkata. Review each pull request and its CI results. Coordinate Node, Rust, Stellar and contract identity changes with the pinned versions. Security updates run separately.
+
+## GitHub setup
+
+1. Push the reviewed changes through a pull request. Enable GitHub Actions. Run CI once and mark the application, contracts and containers jobs as required in the main branch ruleset.
+2. Create the GitHub environment `cloudflare-preview`. Restrict deployments to main. Enable required reviewers and prevent self-review where supported. Add `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret. Limit token access to the intended account and Workers Scripts edit permissions for this workers.dev project. Follow [Cloudflare's CI guidance](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) and [GitHub deployment protections](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+3. Leave the pooled reader in the Worker secret store. Keep Neon owner, importer, wallet and npm credentials out of GitHub. Check the preview origin in [SEO metadata](../../apps/web/app/seo.ts), site smoke test, health monitor and workflows before changing domains.
+4. Refresh the separate importer and verify `node apps/monitor/health.mjs`. In Actions choose **Deploy Cloudflare preview**, select main and inspect the commit. Leave publish unchecked for validation. Select publish only for an authorized release. Approve the protected job after the checks pass.
+5. Verify the Worker version, run Live testnet acceptance and follow the [manual test guide](../engineering/manual-testing.md). A post-deploy failure leaves the uploaded version active. Check history lag separately from code regressions. Use the [rollback procedure](cloudflare.md#rollback) for regressions.
+
+A scheduled GitHub job is unsuitable for a strict 60-ledger freshness limit. Keep a supervised importer running during demonstrations. No service starts automatically on an external host.
+
+## Start Docker
+
+Use Docker Desktop in Linux mode or Docker Engine with Compose v2 and BuildKit. From the root run the following.
+
+```sh
+docker compose --profile '*' config --quiet
+docker compose --profile '*' build
+docker compose up -d --wait web
+node scripts/check-site.mjs http://127.0.0.1:3000
+docker compose ps
+```
+
+Open [the local web app](http://127.0.0.1:3000). The default web service has no database requirement. Without a reader, history returns 503 and the site can still check the registry directly. Docker health checks the homepage independently from external RPC and Neon availability. Set `KEYVORA_PORT` to change the loopback port. Put a TLS reverse proxy in front before exposing the service beyond localhost. Hosted personal signing remains restricted.
+
+| Target | Process | Runtime configuration |
+|---|---|---|
+| web | Next.js standalone, port 3000 | Optional pooled reader DATABASE_URL |
+| tools | MCP over stdio or monitor command | No credentials |
+| importer | Bounded Neon import loop | IMPORT_DATABASE_URL only |
+
+Each runtime uses the unprivileged Node user. Compose sets a read-only root filesystem, a writable temporary mount and drops Linux capabilities. The [Docker context](../../.dockerignore) allows only selected source and public assets. Never pass secret values to Docker builds. Runtime environment variables are visible to Docker administrators. Use an isolated trusted host.
+
+## Optional services
+
+Use the [reader and importer setup](../api/08-data.md) first. Compose reads the named environment file for interpolation. Only the role specified by the service enters that container. Never print the interpolated configuration. Stop other importers for the same streams before starting this one.
+
+```sh
+docker compose --env-file apps/web/.env.local up -d --wait web
+docker compose --env-file .env.local --profile history run --rm importer node db/watch.mjs --once
+docker compose --env-file .env.local --profile history up -d importer
+docker compose logs --tail 20 importer
+```
+
+Run the [monitor](../api/developer-kit.md) or connect an MCP client with command `docker` and arguments `run`, `--rm`, `-i`, `--read-only`, `keyvora-tools:local`. Leave TTY allocation off for stdio.
+
+```sh
+docker compose run --rm -T tools node apps/monitor/check.mjs 6417679 GAMZGOW7IHNFFJQHNWVRCP6LIUAR2IRVX6S3BEGQSFH322MCIP2WDIXO
+docker compose --profile '*' down
+```
+
+Rebuild after dependency changes. Keep the Node base digest, .node-version, npm pin and Rust toolchain consistent. Review any contract hash change against the registry and vault manifests before changing CI expectations.
