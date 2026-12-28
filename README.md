@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/GitHub_Actions-24292f?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions">
 </p>
 
-[Run a live drill](https://keyvora-preview.souvikmandals10.workers.dev/recovery-drill#live) ? [Explore the contracts](contracts) ? [Apache 2.0](LICENSE)
+[Run a live drill](https://keyvora-preview.souvikmandals10.workers.dev/recovery-drill#live) · [Explore the contracts](contracts) · [Apache 2.0](LICENSE)
 
 ![Keyvora desktop home with an account search and a Stellar testnet indicator](docs/assets/keyvora-home.webp)
 

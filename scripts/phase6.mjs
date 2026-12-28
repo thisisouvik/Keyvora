@@ -252,9 +252,9 @@ try {
     await get("main input").fill(account);
     await page.keyboard.press("Enter");
     await page.waitForURL(base + "/check-account#account/" + account);
-    await visible("Live testnet ? Sealed");
+    await visible("Live testnet · Sealed");
     await page.reload();
-    await visible("Live testnet ? Sealed");
+    await visible("Live testnet · Sealed");
   }
   await page.goto(base);
   const url = base + "/#account/" + account;
