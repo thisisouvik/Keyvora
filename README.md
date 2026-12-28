@@ -1,8 +1,62 @@
 # Keyvora
 
-**Can a vault tell whether a user proved control of a key before an incident?** Keyvora lets wallet developers and reviewers test that policy on Stellar testnet. An account binds a fingerprint and proves control of an ML-DSA-65 key. A separate vault checks when the registry sealed that proof and requires a fresh signature for the payout destination.
+**Prove control of a key before a freeze. Test a payout afterward.**
 
-The incident is simulated. The operator freezes a cutoff on testnet. Only the drill vault's deposits are in scope. Keyvora cannot restore a Stellar account, protect other balances or replace a lost sealed key. Use disposable test accounts only.
+[Open Keyvora](https://keyvora-preview.souvikmandals10.workers.dev) · [Run a live drill](https://keyvora-preview.souvikmandals10.workers.dev/recovery-drill#live) · [Explore the contracts](contracts) · [Apache 2.0](LICENSE)
+
+![Keyvora desktop home with an account search and a Stellar testnet indicator](docs/assets/keyvora-home.webp)
+
+## The problem
+
+After a suspected key compromise, an operator needs to distinguish a key a user controlled before the incident from one first presented afterward. A valid signature today only answers part of that question.
+
+## How Keyvora solves it
+
+The registry records **when** a Stellar account proved control of a specific ML-DSA-65 key. A separate Soroban vault requires a seal strictly earlier than its freeze ledger, then verifies a new proof bound to the claim and destination. An earlier receipt alone cannot move funds.
+
+This separation lets a wallet, command-line tool or AI assistant inspect the same public evidence while each participating vault enforces its own rules. The demo covers deposits in the test vault only. Keyvora cannot recover an entire account, protect other balances or replace a lost sealed key.
+
+| Home | Live Stellar verification | Interactive vault |
+|:---:|:---:|:---:|
+| ![Mobile account search](docs/assets/keyvora-mobile-home.webp) | ![Live registry receipt on a narrow screen](docs/assets/keyvora-mobile-receipt.webp) | ![Mobile drill with early, late and missing options](docs/assets/keyvora-mobile-drill.webp) |
+
+## Features available today
+
+| Area | What you can do |
+|---|---|
+| Account verification | Check a public Stellar account, distinguish missing, pending and sealed records, inspect the full fingerprint and copy a receipt link. |
+| Enrollment | Generate a disposable profile, bind a key, replace a pending binding, activate the proof and extend storage with the CLI. Local Varial review adds encrypted backup and restore. Personal wallet signing remains disabled on the hosted site. |
+| Vault rehearsal | Deploy a disposable testnet vault in your browser, deposit 1 test XLM and test three timing choices. The CLI rehearsal also tests ordinary withdrawal, changed destinations and repeat claims. |
+| Historical evidence | Browse recorded receipts and paginated Neon events with revision, timestamp, ledger, transaction and coverage indicators. The public slider is a synthetic timing example. |
+| Developer integration | Install the local ESM SDK with TypeScript declarations, call the [HTTP read API](docs/api/08-data.md) or connect the read-only MCP tools `inspect_account` and `compare_seal`. |
+| Operations | Check up to 20 public accounts against a cutoff, compare the hosted registry with direct RPC and monitor index lag. Run the importer separately. |
+| Accessibility | Use keyboard navigation, pause the animation, follow deep links, review narrow-screen receipts and honor reduced-motion preferences. |
+
+## Try it in your browser
+
+[Developer kit and MCP](docs/api/developer-kit.md) · [Manual acceptance guide](docs/engineering/manual-testing.md)
+
+On **Recovery drill**, choose **Try your own freeze**. Each run creates disposable Stellar testnet accounts and deploys a new vault. Pick a seal before or after the freeze, or skip it. Only the early path submits a claim. The other two paths check real contract denials in simulation. Keep the tab open until the result appears. Personal wallet enrollment remains local pending review.
+
+### User flow
+
+```mermaid
+flowchart LR
+  Start[Start a disposable drill] --> Deposit[Deposit 1 test XLM]
+  Deposit --> Early[Seal then freeze]
+  Deposit --> Late[Freeze then seal]
+  Deposit --> Missing[Freeze without a seal]
+  Early --> Proof[Sign for the destination]
+  Proof --> Verify{Vault verifies proof}
+  Verify -->|Valid| Paid[Pay once]
+  Verify -->|Invalid| Denied[No payout]
+  Missing --> Denied
+  Late --> Denied
+```
+
+## Quickstart
+
+With Docker, run `docker compose up --build --wait web` and open [localhost](http://127.0.0.1:3000). Stop it with `docker compose down`. For native development use the following steps.
 
 ## Try the three outcomes
 
@@ -29,13 +83,28 @@ For a current read, choose **Check account** and enter the early account below. 
 npm run cli -- status GAMZGOW7IHNFFJQHNWVRCP6LIUAR2IRVX6S3BEGQSFH322MCIP2WDIXO
 ```
 
-## How the pieces fit
+## Why Stellar
+
+Soroban gives both contracts the same ledger ordering, so the vault can compare a seal to an incident without trusting a browser clock. Stellar's ML-DSA verification checks possession on-chain. The native asset contract settles the test XLM transfer, and RPC lets an independent reader verify deployment identity and simulate denials. The optional database can be offline while registry verification continues.
+
+### Testnet proof
+
+| Evidence | What to verify |
+|---|---|
+| [Registry deployment](https://stellar.expert/explorer/testnet/tx/7a41bb87b1f51edf7ab9c89960ddc7e9575e5a738fa4160e4749f759354a87f5) | Match the contract and Wasm against the [manifest](evidence/phase3/deployment.json). |
+| [Reference vault deployment](https://stellar.expert/explorer/testnet/tx/9bd19c2cff2cabc531169cc61bdc4b80d22988cfc2c4da6bbff8befc30f78455) | Compare the vault with the [recorded drill](evidence/phase4/drill.json). |
+| [Separate browser payout](https://stellar.expert/explorer/testnet/tx/9092c2e70668aa2a549da6547934ab430691e61d4f462471a9d5f6063a4fea09) | A fresh vault paid 1 test XLM after a seal at 6,473,287 and freeze at 6,473,288. |
+
+These receipts describe historical runs. Testnet resets, archival and RPC retention can change what is available to inspect.
+
+## System architecture
 
 ```mermaid
 flowchart LR
   Wallet[Local wallet and browser] -->|authorize and prove| Registry[Stellar registry]
   CLI[Local CLI] --> Registry
-  CLI -->|deposit and claim| Vault[Drill vault]
+  Drill[Browser or CLI rehearsal] -->|deposit and claim| Vault[Drill vault]
+  SDK[SDK, MCP and monitor] -->|read via RPC| Registry
   Vault -->|read seal| Registry
   Vault -->|pay test XLM| Destination
   Viewer[Next.js viewer] -->|direct read via RPC| Registry
@@ -50,6 +119,39 @@ flowchart LR
 | [Registry](evidence/phase3/deployment.json) | `CC3WX3SUCBHYUHPCSDQR7Z264ZXLQ7IDPJHYPNMIL7UBNQ66W57JHIJY` |
 | [Drill vault](evidence/phase4/README.md) | `CD3HMCHKC4QOL5ROYYDUXLE45UNYCK766CHTWGVSJA3ZFZDGLQU5JNPG` |
 | Native test XLM | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
+
+## Stack and tradeoffs
+
+| Component | Why it fits |
+|---|---|
+| Rust and Soroban | Enforce the cutoff, destination proof and one-time settlement in the vault. |
+| TypeScript, Next.js and React | Share registry logic across a server-rendered site, browser enrollment, CLI and developer tools. |
+| Stellar SDK and Noble post-quantum | Encode Stellar operations and create ML-DSA-65 proofs locally. |
+| Neon Postgres | Serve paginated event history with separate reader and importer roles. |
+| OpenNext and Cloudflare Workers | Host the Next.js preview and read routes while retaining the same local application. |
+| Docker Compose and GitHub Actions | Reproduce isolated services and test releases against pinned contract artifacts. |
+
+## Repository map
+
+```text
+Keyvora/
+├── apps/
+│   ├── web/          Next.js UI and read API
+│   ├── cli/          Local enrollment profiles
+│   ├── mcp/          Read-only tools over stdio
+│   └── monitor/      Cutoff and service health checks
+├── packages/sdk/     Shared TypeScript client
+├── contracts/
+│   ├── registry/     Binding and seal records
+│   └── drill/        Deposit, freeze and claim
+├── db/               Migrations and event imports
+├── scripts/          Rehearsals and verification
+├── evidence/         Public historical receipts
+├── docs/             Design, architecture, operations and product
+├── .github/workflows/ CI, live acceptance and preview CD
+├── Dockerfile
+└── compose.yaml
+```
 
 ## Optional live rehearsals
 
@@ -81,9 +183,11 @@ node scripts/verify-drill.mjs
 node scripts/release-check.mjs
 ```
 
-Run the release check in a Git checkout after building. For contracts use `cargo test --locked`. With Chrome installed, run `npm run test:ui`. Add `-- --live` for direct reads. Use `npm run test:enroll` for the simulated wallet and read-only testnet checks. See the [release report](docs/engineering/release-review.md) for additional checks, evidence and remaining gaps.
+Run the release check in a Git checkout after building. For contracts use `cargo test --locked`. With Chrome installed, run `npm run test:ui -- --live --real-only` for a browser walkthrough with direct reads. Use `npm run test:integration` for the SDK and MCP comparison. See the [release report](docs/engineering/release-review.md) for evidence and remaining gaps.
 
 ## Optional history and hosting
+
+[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and pushes to main run CI. A manual release from main reruns checks before deploying the Cloudflare preview. Live acceptance is a separate read-only workflow.
 
 Follow [Neon setup](docs/api/08-data.md#reproduce-phase-5) on an isolated database. Copy [.env.example](.env.example) to `.env.local` at the root. Configure direct `MIGRATION_DATABASE_URL` and `IMPORT_DATABASE_URL` locally. Give only the pooled reader `DATABASE_URL` to `apps/web/.env.local`. Run `npm run db:migrate`, then repeat `npm run db:import` until both streams catch up. Restart the web server. Check `/api/v1/health` before relying on history.
 
@@ -96,6 +200,30 @@ The Cloudflare Workers preview runs the Next.js app through OpenNext. It uses th
 - **No wallet or rejected approval.** Check the testnet account and use the CLI fallback. Never retry an uncertain transaction before checking its status.
 - **Build cannot find assets.** Install at the workspace root and retain `docs/assets`, `packages/sdk` and the public evidence files.
 
-[Design](docs/design/design.md) · [Threat model](docs/security/09-security.md) · [Contract rules](docs/architecture/07-contracts.md)
+[Design](docs/design/05-experience.md) · [Threat model](docs/security/09-security.md) · [Contract rules](docs/architecture/07-contracts.md)
 
-[Documentation](docs/README.md) · [Developer quickstart](docs/api/quickstart.md) · [Product and pilot](docs/product/business-model.md) · [Phase reviews](docs/plan/14-phase-reviews.md)
+[Documentation](docs/README.md) · [Developer quickstart](docs/api/quickstart.md) · [Release checks](docs/engineering/release-review.md)
+
+## Future scope
+
+These proposals depend on evidence from review and pilot use. They are outside the current testnet release.
+
+| Priority | Planned work | How we will know it works |
+|---|---|---|
+| 1. Wallet safety | Complete the installed Varial review, independent key-handling review and remediation before enabling hosted enrollment. | A reviewer can reject, restore, bind and seal with a disposable account and verify the receipt independently. |
+| 2. Reliable history | Add supervised ingestion, archive reconciliation, failure alerts and recovery procedures. | A missed interval is detected, backfilled and checked against the registry before coverage is marked complete. |
+| 3. Developer releases | Publish the versioned SDK to npm, add integration examples and evaluate MCP history and drill explanations. | An external team installs a pinned release and reproduces a policy check without our UI. |
+| 4. Partner integrations | Pilot a wallet plugin and independent vault integration. Evaluate a browser extension with support teams. | A partner can identify an exception and independently verify the relevant proof. |
+| 5. Managed operations | Test demand for scheduled reports, API quotas, alerts, team access and a paid rehearsal service. | A real buyer requests recurring checks and agrees to a measurable scope and price. |
+
+Mainnet use would require a separate security review and release decision.
+
+## Ownership and license
+
+**Creator, project owner and maintainer** · [thisisouvik](https://github.com/thisisouvik)
+
+Copyright © 2026 thisisouvik for the original Keyvora work. Distributed under the [Apache License 2.0](LICENSE). Third-party components and fonts retain their respective rights and licenses. See [NOTICE](NOTICE) and the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Thank you
+
+Thank you to the Stellar community, the Soroban and SDK maintainers, and everyone who shares testnet tooling and documentation. Your work makes it possible to reproduce this experiment with public evidence.
