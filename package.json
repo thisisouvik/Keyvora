@@ -35,6 +35,6 @@
     "@biomejs/biome": "2.3.11",
     "@types/node": "24.19.2",
     "playwright": "1.66.1",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   }
 }
