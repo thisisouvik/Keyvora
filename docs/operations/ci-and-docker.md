@@ -19,7 +19,7 @@ Pull requests get read-only repository access. These workflows never publish to 
 
 ## Dependency maintenance
 
-[Dependabot](../../.github/dependabot.yml) checks npm workspaces, Cargo, GitHub Actions and Docker each Monday in Asia/Kolkata. Review each pull request and its CI results. Coordinate Node, Rust, Stellar and contract identity changes with the pinned versions. Security updates run separately.
+[Dependabot](../../.github/dependabot.yml) version-update PRs are disabled (`open-pull-requests-limit: 0`) so dependency updates are applied manually alongside CI checks. Coordinate Node, Rust, Stellar and contract identity changes with the pinned versions, and verify transitive updates with `npm audit`.
 
 ## GitHub setup
 
