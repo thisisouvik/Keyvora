@@ -1,0 +1,11 @@
+{
+  "name": "keyvora-history-importer",
+  "main": "scheduled.mjs",
+  "define": { "import.meta.main": "false" },
+  "compatibility_date": "2026-12-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/3 * * * *"] },
+  "observability": { "enabled": true }
+}

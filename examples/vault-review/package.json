@@ -1,0 +1,11 @@
+﻿{
+  "name": "keyvora-vault-review",
+  "private": true,
+  "type": "module",
+  "overrides": {
+    "axios": "1.23.0"
+  },
+  "scripts": {
+    "review": "node review.mjs"
+  }
+}

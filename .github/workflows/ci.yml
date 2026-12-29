@@ -2,7 +2,7 @@ name: Web and CLI CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, review/phase-9g]
   workflow_call:
 permissions:
   contents: read

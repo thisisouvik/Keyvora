@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import drill from "../evidence/phase4/drill.json" with { type: "json" };
 import { inspectAccount } from "@keyvora/sdk/inspect";
+import { inspectRecoveryVault } from "@keyvora/sdk/vault";
 
 const client = new Client({ name: "keyvora-acceptance", version: "1.0.0" });
 await client.connect(
@@ -17,9 +18,35 @@ try {
   assert.deepEqual(tools.map((t) => t.name).sort(), [
     "compare_seal",
     "inspect_account",
+    "inspect_vault",
   ]);
   const call = (name, args) => client.callTool({ name, arguments: args });
   const { early, late, missing } = drill.accounts;
+  const vault = {
+    account: "GB32T66PMLNQJOLQMSXRC2OKC3ESH4IY5S6SZY2IEIRW73HANMVEI6JO",
+    contract: "CBXSZWFRXJSGSW5OCVWU6ABHZGZTDOROKDRAUJHLIYG2VBBGK4TOMFZO",
+  };
+  const inspected = await call("inspect_vault", vault);
+  assert.deepEqual(
+    inspected.structuredContent,
+    await inspectRecoveryVault(vault.account, vault.contract),
+  );
+  assert.equal(inspected.structuredContent.state, "paid");
+  assert.equal(
+    inspected.structuredContent.paidTo,
+    "GBPEB2AQO7U2SBAHZJKES6XS4QV65WORCIPHKVCAN7AQF64JCXIR3Y3P",
+  );
+  assert.equal(inspected.structuredContent.amountStroops, "10000000");
+  for (const args of [
+    { ...vault, contract: "bad" },
+    { ...vault, account: early },
+    { ...vault, contract: drill.registry },
+    { ...vault, url: "extra" },
+  ])
+    assert.equal((await call("inspect_vault", args)).isError, true);
+  console.log(
+    "MCP vault inspection matched RPC and rejected invalid input, wrong owner and wrong code.",
+  );
   for (const [account, cutoff, timing] of [
     [early, drill.cutoff, "before"],
     [early, drill.seals.early, "at-or-after"],

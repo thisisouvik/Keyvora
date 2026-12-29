@@ -12,6 +12,8 @@ const pages = [
   ["/developers", "Developer docs"],
   ["/developers/agents", "Coding agent guide"],
   ["/check-account", "Check account"],
+  ["/dashboard", "Connect your wallet"],
+  ["/recovery", "Recovery vault"],
   ["/faq", "FAQ"],
   ["/enroll", "Signing is restricted to local review"],
 ];

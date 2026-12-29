@@ -70,7 +70,7 @@
   color: white;
 }
 .enroll input[type="checkbox"] {
-  accent-color: pink;
+  accent-color: var(--accent);
 }
 .enroll .primary {
   max-width: 100%;

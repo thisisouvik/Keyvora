@@ -2,15 +2,29 @@
 
 Keyvora uses OpenNext to build the existing Next.js app for Workers. The dedicated Worker is named `keyvora-preview`. The preview uses a public `workers.dev` URL and Stellar testnet. The browser allows signing on localhost only.
 
+## Phase 9A preview
+
+[Developer docs](https://keyvora-preview.souvikmandals10.workers.dev/developers), [agent setup](https://keyvora-preview.souvikmandals10.workers.dev/developers/agents) and [account lookup](https://keyvora-preview.souvikmandals10.workers.dev/check-account) are deployed on version ac9b7084-ff09-414f-928d-1e86fee2d998, build tAp6c6ZVjM_rrNZ0z4O1o. This release used 7d26c22 with the Phase 9A UI changes. After propagation, all eight routes passed smoke and metadata checks. Chrome and Firefox passed hosted account, history, navigation and signing restriction checks.
+
+## Scheduled history
+
+The [scheduled Worker](../../db/scheduled.mjs) imports public registry and reference vault events every three minutes. It has no HTTP handler. The preview retains its separate reader. The initial backfill recovered 32 registry events and seven vault events. Direct RPC remains authoritative for current records.
+
+Version 5327a6a0-c859-488d-b87b-7af6e1439dc8 advanced both streams to ledger 6486756 on 28 December 2026 at 11:30 UTC with local watchers stopped. Cloudflare reported success and no gaps. Keep the import.meta.main override in [the Worker config](../../db/wrangler.jsonc) so the CLI job cannot run at module startup.
+
+From a clean checkout with dependencies installed, use `npx wrangler deploy --config db/wrangler.jsonc --dry-run` to validate packaging. For an authorized release, run the same command without the dry-run flag. On first setup or credential rotation use `npx wrangler secret put IMPORT_DATABASE_URL --config db/wrangler.jsonc` and enter only the restricted keyvora_importer connection at the prompt.
+
+Stop local watchers. Compare both indexedThrough values in [health](https://keyvora-preview.souvikmandals10.workers.dev/api/v1/health) across scheduled runs and run `node apps/monitor/health.mjs`. Check Worker logs if either checkpoint stalls. A gap requires reconciliation. To suspend ingestion, deploy the importer with an empty crons list after authorization. Rolling back the web preview does not stop the schedule.
+
 ## Brand update · 28 December 2026
 
-[Current preview](https://keyvora-preview.souvikmandals10.workers.dev) · Worker ca1bfe21-6f5a-4763-9599-e9283e2021d0 · Build LLn41x5mknRNpEAQHjjyC. The preview now serves the gold and white mark, matching controls and updated social assets. All six public routes passed the metadata and brand asset checks.
+[Preview](https://keyvora-preview.souvikmandals10.workers.dev) · Worker ca1bfe21-6f5a-4763-9599-e9283e2021d0 · Build LLn41x5mknRNpEAQHjjyC. The preview now serves the gold and white mark, matching controls and updated social assets. All six public routes passed the metadata and brand asset checks.
 
 ## Verified preview · 27 December 2026
 
 **Previous version** · `d750834e-3053-4284-a796-eec252de145b` · Build `6uh3mUkONh6KLINsIGpDP`. The [live drill](https://keyvora-preview.souvikmandals10.workers.dev/recovery-drill#live) uses disposable accounts. The approved pooled reader is configured as a Worker secret. The reader has no checkpoint write permission. Health and event pages returned HTTP 200. Indexing is still external. The registry stream covers fresh bindings, while the drill stream tracks the pinned reference vault. Follow fresh vault transactions through the drill's own explorer links.
 
-Run `node apps/monitor/health.mjs` from the root to compare a live hosted seal with direct RPC and check stream lag. Exit 0 is healthy, 1 means degraded history and 2 means unavailable or inconsistent evidence. Use `npm run db:watch -- --once` for a bounded refresh or `npm run db:watch` during a demo. A local watcher stops when its host exits. No paid infrastructure or scheduled service has been provisioned.
+Run `node apps/monitor/health.mjs` from the root to compare a live hosted seal with direct RPC and check stream lag. Exit 0 is healthy, 1 means degraded history and 2 means unavailable or inconsistent evidence. Use `npm run db:watch -- --once` for a bounded refresh or `npm run db:watch` during a demo. A local watcher stops when its host exits. This local fallback predates the scheduled importer.
 
 On Windows an unrelated ancestor npm installation broke the nested build and Wrangler selected Yarn during deployment. From a clean checkout in `apps/web`, the following equivalent entry points used the pinned tools successfully. Only run the last two commands for an authorized preview update.
 
@@ -39,7 +53,7 @@ npm run cf:check -w @keyvora/web
 npm run cf:preview -w @keyvora/web
 ```
 
-Open the local Wrangler URL. Verify the homepage, all four navigation pages, the enrollment page and the three recorded receipts. Check a live account against the CLI and verify that an invalid address returns 400. A clean preview can serve recorded receipts and live account results without Neon. The indexed endpoints report unavailability until a reader is configured.
+Open the local Wrangler URL. Verify the ten pages, including the dashboard, recovery vault and agent guide. Check a live account against the CLI and verify that an invalid address returns 400. A clean preview can serve recorded receipts, live registry records and vault results without Neon. The indexed endpoints report unavailability until a reader is configured.
 
 Run `node scripts/smoke-cloudflare.mjs URL` against the local or hosted Worker for the route, asset and live receipt checks. If Stellar testnet resets, reconcile the pinned deployment before relying on the live check.
 
@@ -47,7 +61,7 @@ Run `node scripts/smoke-cloudflare.mjs URL` against the local or hosted Worker f
 
 Authenticate Wrangler with the intended Cloudflare account. Check the account and Worker name before running `npm run cf:deploy -w @keyvora/web`. Use the deployed URL to repeat the smoke checks and verify the enrollment restriction. Record the deployment and version IDs with the tested revision. See [Cloudflare's Workers deployment guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) and [OpenNext's setup guide](https://opennext.js.org/cloudflare/get-started).
 
-If preview history is approved and current, configure only the isolated pooled Neon reader as the Worker secret `DATABASE_URL`. Use Wrangler's interactive secret input. Setting a secret updates the deployed Worker, so rerun health and pagination checks after that change. Keep migration and importer credentials local. See [Neon setup](../api/08-data.md#reproduce-phase-5).
+If preview history is approved and current, configure only the isolated pooled Neon reader as the Worker secret `DATABASE_URL`. Use Wrangler's interactive secret input. Setting a secret updates the deployed Worker, so rerun health and pagination checks after that change. Keep migration credentials local and importer credentials separate from the website. See [Neon setup](../api/08-data.md#reproduce-phase-5).
 
 ## Rollback
 

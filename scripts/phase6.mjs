@@ -73,7 +73,18 @@ try {
     await page.keyboard.press("Escape");
     await get("dialog").waitFor({ state: "hidden" });
   };
-  const routes = ["how-it-works", "recovery-drill", "developers", "check-account"];
+  const routes = [
+    "how-it-works",
+    "recovery-drill",
+    "developers",
+    "check-account",
+  ];
+  await page.goto(base);
+  await get('nav a[href="/dashboard"]').click();
+  await page.waitForURL(base + "/dashboard");
+  await get(".sidebar button[aria-current=page]").waitFor();
+  await get(".sidebar a[href='/how-it-works']").click();
+  await page.waitForURL(base + "/how-it-works");
   await page.goto(base);
   for (const slug of routes) {
     await get(`nav a[href="/${slug}"]`).click();
@@ -290,7 +301,10 @@ try {
   assert.equal(await get(".dev-agents img").count(), 3);
   for (const image of await get(".dev-agents img").all()) {
     await image.scrollIntoViewIfNeeded();
-    await page.waitForFunction((element) => element.complete && element.naturalWidth > 0, await image.elementHandle());
+    await page.waitForFunction(
+      (element) => element.complete && element.naturalWidth > 0,
+      await image.elementHandle(),
+    );
   }
   await shot("coding-agents");
   await get("footer a[href='/faq']").click();

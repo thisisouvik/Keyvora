@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { registry, RegistryClient, hex } from "@keyvora/sdk/registry";
-import { StrKey } from "@stellar/stellar-sdk";
+import { Keypair, StrKey, xdr } from "@stellar/stellar-sdk";
+import { inspectRecoveryVault, RecoveryNotice } from "@keyvora/sdk/vault";
 
 const contract = registry.contract;
 const headers = { "Cache-Control": "no-store" };
@@ -11,8 +12,9 @@ let count = 0;
 
 export async function read(
   request: Request,
-  mode: "events" | "account" | "health" | "live",
+  mode: "events" | "account" | "health" | "live" | "profile" | "vault",
   address = "",
+  vault = "",
 ) {
   // Shared per warm instance. Never retain visitor identifiers.
   const now = Date.now();
@@ -38,6 +40,52 @@ export async function read(
   if (cursor !== null && !/^[0-9]{19}-[0-9]{10}$/.test(cursor))
     return fail(400, "invalid_cursor");
   try {
+    if (mode === "vault") {
+      if (!StrKey.isValidContract(vault)) return fail(400, "invalid_contract");
+      return Response.json(await inspectRecoveryVault(address, vault), {
+        headers,
+      });
+    }
+    if (mode === "profile") {
+      const client = new RegistryClient();
+      await client.checkDeployment();
+      const key = xdr.LedgerKey.account(
+        new xdr.LedgerKeyAccount({
+          accountId: Keypair.fromPublicKey(address).xdrPublicKey(),
+        }),
+      );
+      const { entries, latestLedger } =
+        await client.server.getLedgerEntries(key);
+      if (
+        !Number.isSafeInteger(latestLedger) ||
+        latestLedger < 1 ||
+        entries.length > 1
+      )
+        throw Error();
+      const entry = entries[0];
+      if (
+        entry &&
+        (entry.val.type !== "account" ||
+          entry.key.toXDR("hex") !== key.toXDR("hex"))
+      )
+        throw Error();
+      const account = entry?.val.type === "account" ? entry.val.value : null;
+      return Response.json(
+        {
+          network: "testnet",
+          address,
+          ledger: latestLedger,
+          account: account && {
+            stroops: account.balance.toString(),
+            signers:
+              account.signers.filter((s) => s.weight > 0).length +
+              Number(account.thresholds.value[0] !== 0),
+            lastModified: entry.lastModifiedLedgerSeq,
+          },
+        },
+        { headers },
+      );
+    }
     if (mode === "live") {
       const client = new RegistryClient();
       await client.checkDeployment();
@@ -138,10 +186,18 @@ export async function read(
       },
       { headers },
     );
-  } catch {
+  } catch (error) {
+    if (mode === "vault")
+      return error instanceof RecoveryNotice
+        ? fail(422, "vault_mismatch")
+        : fail(503, "vault_unavailable");
     return fail(
       503,
-      mode === "live" ? "registry_unavailable" : "history_unavailable",
+      mode === "profile"
+        ? "account_unavailable"
+        : mode === "live"
+          ? "registry_unavailable"
+          : "history_unavailable",
     );
   }
 }

@@ -3,6 +3,10 @@ import { pages, type Section } from "./pages";
 
 export const origin = "https://keyvora-preview.souvikmandals10.workers.dev";
 const descriptions = {
+  recovery:
+    "Review a Stellar testnet vault, check the freeze ledger and recover a deposit with a sealed Keyvora backup.",
+  dashboard:
+    "Check your Stellar testnet key, proof status and transaction history with a connected wallet or public account.",
   "check-account":
     "Look up a public Stellar testnet account and verify its current Keyvora proof-of-possession record.",
   "developers/agents":
@@ -19,12 +23,18 @@ const descriptions = {
     "Enroll a disposable Stellar testnet account in local review using Varial and an encrypted key backup.",
 };
 export function metadataFor(
-  route: Section | "home" | "enroll" | "developers/agents",
+  route:
+    | Section
+    | "recovery"
+    | "home"
+    | "enroll"
+    | "developers/agents"
+    | "dashboard",
 ): Metadata {
   const title =
     route === "home"
       ? "Keyvora · Post-quantum key verification on Stellar testnet"
-      : `${route === "enroll" ? "Enroll a key" : route === "developers/agents" ? "Coding agent guide" : pages[route]} · Keyvora · Stellar testnet`;
+      : `${route === "recovery" ? "Recovery vault" : route === "dashboard" ? "Dashboard" : route === "enroll" ? "Enroll a key" : route === "developers/agents" ? "Coding agent guide" : pages[route]} · Keyvora · Stellar testnet`;
   const description = descriptions[route];
   const url = route === "home" ? "/" : `/${route}`;
   const images = [
@@ -39,7 +49,11 @@ export function metadataFor(
     title,
     description,
     alternates: { canonical: url },
-    robots: { index: route !== "enroll", follow: true },
+    robots: {
+      index:
+        route !== "enroll" && route !== "dashboard" && route !== "recovery",
+      follow: true,
+    },
     openGraph: {
       type: "website",
       siteName: "Keyvora",

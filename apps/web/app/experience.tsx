@@ -4,7 +4,8 @@ import drill from "../../../evidence/phase4/drill.json";
 import { Brand, Navigation, Hero, How, Resources } from "./sections";
 import { pages, type Section } from "./pages";
 import Scene from "./scene";
-import { Events, Example } from "./events";
+import { Copy } from "./copy";
+import { Events } from "./events";
 import { LiveDrill } from "./live-drill";
 import { AgentGuide, DeveloperDocs } from "./developers";
 
@@ -58,32 +59,6 @@ function Link({
     >
       {label} ↗
     </a>
-  );
-}
-function Copy({ value, label = "Copy" }: { value: string; label?: string }) {
-  const [hint, setHint] = useState("");
-  useEffect(() => {
-    if (hint) {
-      const timer = setTimeout(() => setHint(""), 1800);
-      return () => clearTimeout(timer);
-    }
-  }, [hint]);
-  return (
-    <button
-      className="link"
-      type="button"
-      aria-live="polite"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setHint("Copied");
-        } catch {
-          setHint("Copy unavailable");
-        }
-      }}
-    >
-      {hint || label}
-    </button>
   );
 }
 function Identifier({ label, value }: { label: string; value: string }) {
@@ -481,7 +456,6 @@ export default function Experience({
                 Run a live drill ↗
               </a>
             )}
-            <Example />
           </section>
         )}
         {section === "check-account" && (

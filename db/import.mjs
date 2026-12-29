@@ -145,23 +145,24 @@ export async function pinned() {
   );
   return client;
 }
-if (import.meta.main)
-  await main(async () => {
-    const db = connection("IMPORT_DATABASE_URL");
-    const client = await pinned();
-    for (const d of deployments) {
-      const page = await readPage(db, client, d);
-      if (!page) {
-        console.log(d.kind, "caught up");
-        continue;
-      }
-      const [, , changed] = await db.transaction(statements(db, page));
-      console.log(d.kind, {
-        events: page.rows.length,
-        through: page.through,
-        head: page.head,
-        gap: page.gap,
-        advanced: !!changed.length,
-      });
+export async function importEvents(db) {
+  const client = await pinned();
+  for (const d of deployments) {
+    const page = await readPage(db, client, d);
+    if (!page) {
+      console.log(d.kind, "caught up");
+      continue;
     }
-  });
+    const [, , changed] = await db.transaction(statements(db, page));
+    console.log(d.kind, {
+      events: page.rows.length,
+      through: page.through,
+      head: page.head,
+      gap: page.gap,
+      advanced: !!changed.length,
+    });
+  }
+}
+
+if (import.meta.main)
+  await main(() => importEvents(connection("IMPORT_DATABASE_URL")));
