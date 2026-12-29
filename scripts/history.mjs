@@ -65,25 +65,11 @@ try {
         );
       };
       await page.goto(base);
-      await get(".example summary").click();
-      const range = get("#seal");
-      await range.focus();
-      await range.press("ArrowLeft");
-      assert.match(
-        await get(".example output").innerText(),
-        /Timing qualifies/,
-      );
-      await range.press("ArrowRight");
-      assert.match(await get(".example output").innerText(), /Equality/);
-      await range.press("ArrowRight");
-      assert.match(
-        await get(".example output").innerText(),
-        /after the cutoff/,
-      );
-      await audit("example");
+      await page.goto(base + "/developers");
+      await audit("developer docs");
       if (await get(".menu").isVisible()) await get(".menu").click();
-      await get("nav a[href='#account']").click();
-      await get('dialog a[href$="' + lifecycle.owner + '"]').click();
+      await get("nav a[href='/check-account']").click();
+      await get('main a[href$="' + lifecycle.owner + '"]').click();
       await page.getByText("Live testnet · Sealed").waitFor();
       await get(".history details").first().waitFor();
       const rows = get(".history summary");
@@ -107,21 +93,19 @@ try {
       await get(".pager button").first().click();
       await page.getByText(/Page 1/).waitFor();
       assert.equal(await rows.first().innerText(), newest);
-      await page.route("**/events?*", (r) =>
-        r.fulfill({ status: 503, json: {} }),
-      );
+      await context.setOffline(true);
       await get(".pager button").last().click();
       await page.getByText("Indexed events unavailable.").waitFor();
       assert.match(await get("#message").innerText(), /Live testnet/);
-      await page.unroute("**/events?*");
+      await context.setOffline(false);
       await page.getByText("Retry history").click();
       await page.getByText(/Page 2/).waitFor();
       assert(
-        await get("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
+        await get(".account-page").evaluate((el) => el.scrollWidth <= el.clientWidth),
       );
       console.log(
         engine.name(),
-        "history pagination, outage, retry and cutoff checks passed",
+        "history pagination, outage, retry and accessibility checks passed",
       );
     } finally {
       await browser.close();

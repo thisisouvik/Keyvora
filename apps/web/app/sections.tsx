@@ -3,10 +3,11 @@ import NextLink from "next/link";
 import Image from "next/image";
 import { pages, type Section } from "./pages";
 import { useEffect, useRef, useState } from "react";
+import WalletControl from "./wallet-control";
 
 export function Brand() {
   return (
-    <a className="brand" href="/">
+    <a className="brand" href="/" aria-label="Keyvora">
       <Image unoptimized src="/keyvora.svg" width={36} height={36} alt="" />
       Keyvora
     </a>
@@ -45,6 +46,7 @@ export function Navigation({ section }: { section?: Section }) {
   return (
     <header className="site-header">
       <Brand />
+      <WalletControl onOpen={() => toggle(false)} />
       <a href="/enroll" className="check enroll-link">
         <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="16" cy="8" r="5.5" />
@@ -64,6 +66,9 @@ export function Navigation({ section }: { section?: Section }) {
         {open ? "×" : "☰"}
       </button>
       <nav id="nav" className={open ? "open" : ""} aria-label="Main">
+        <NextLink href="/dashboard" onClick={() => toggle(false)}>
+          Dashboard
+        </NextLink>
         {Object.entries(pages)
           .filter(([id]) => id !== "faq")
           .map(([id, title]) => (

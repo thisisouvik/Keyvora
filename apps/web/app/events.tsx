@@ -22,10 +22,12 @@ export function Events({
   address,
   contract,
   head,
+  dashboard = false,
 }: {
   address: string;
   contract: string;
   head?: number;
+  dashboard?: boolean;
 }) {
   const [page, setPage] = useState<Page | null>(null);
   const [cursors, setCursors] = useState([""]);
@@ -79,12 +81,14 @@ export function Events({
   const next = page?.nextCursor;
   return (
     <section className="history" aria-labelledby="events-title">
-      <h3 id="events-title">Account history</h3>
+      <h3 id="events-title">
+        {dashboard ? "Registry activity" : "Account history"}
+      </h3>
       <output aria-live="polite">
         {failed
           ? "Indexed events unavailable."
           : page
-            ? `Indexed history · Page ${cursors.length} · ${page.events.length} events`
+            ? `${dashboard ? "Neon index" : "Indexed history"} · Page ${cursors.length} · ${page.events.length} events`
             : "Loading indexed events…"}
       </output>
       {failed && (
@@ -109,8 +113,23 @@ export function Events({
           {page.events.map((e) => (
             <details key={e.id}>
               <summary>
-                {e.kind === "sealed" ? "Sealed" : "Bound"} · Revision{" "}
-                {e.revision} · {format(e.ledger)}
+                {dashboard ? (
+                  <span className="event-row">
+                    <strong>
+                      {e.kind === "sealed" ? "Proof sealed" : "Key bound"}
+                    </strong>
+                    <span>Revision {e.revision}</span>
+                    <span>Ledger {format(e.ledger)}</span>
+                    <time>
+                      {new Date(e.closedAt).toISOString().slice(0, 10)}
+                    </time>
+                  </span>
+                ) : (
+                  <>
+                    {e.kind === "sealed" ? "Sealed" : "Bound"} · Revision{" "}
+                    {e.revision} · {format(e.ledger)}
+                  </>
+                )}
               </summary>
               <p>{new Date(e.closedAt).toUTCString()}</p>
               Commitment<code>{e.commitment}</code>
@@ -154,35 +173,5 @@ export function Events({
         )}
       </div>
     </section>
-  );
-}
-
-export function Example() {
-  const [ledger, select] = useState(500);
-  return (
-    <details className="example">
-      <summary>Try a synthetic cutoff example</summary>
-      <p>
-        Synthetic example · No transaction submitted. Move the seal across the
-        cutoff at ledger 500.
-      </p>
-      <label htmlFor="seal">Seal ledger</label>
-      <input
-        type="range"
-        id="seal"
-        min="480"
-        max="520"
-        value={ledger}
-        onChange={(event) => select(Number(event.target.value))}
-      />
-      <output htmlFor="seal" aria-live="polite">
-        Seal {ledger} · Cutoff 500 ·{" "}
-        {ledger < 500
-          ? "Timing qualifies. A fresh proof is still required."
-          : ledger === 500
-            ? "Rejected. Equality is too late."
-            : "Rejected. The seal came after the cutoff."}
-      </output>
-    </details>
   );
 }

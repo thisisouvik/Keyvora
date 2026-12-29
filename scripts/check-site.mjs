@@ -25,6 +25,8 @@ for (const path of [
   "/check-account",
   "/faq",
   "/enroll",
+  "/dashboard",
+  "/recovery",
 ]) {
   const response = await request(path);
   assert.match(
@@ -48,12 +50,16 @@ for (const path of [
   }
   assert.equal(
     sitemap.includes("<loc>" + origin + path + "</loc>"),
-    path !== "/enroll",
+    path !== "/enroll" && path !== "/dashboard" && path !== "/recovery",
     path,
   );
-  assert.equal(html.includes('content="noindex,'), path === "/enroll", path);
+  assert.equal(
+    html.includes('content="noindex,'),
+    path === "/enroll" || path === "/dashboard" || path === "/recovery",
+    path,
+  );
 }
-assert.equal(titles.size, 8);
+assert.equal(titles.size, 10);
 for (const path of [
   "/keyvora.svg",
   "/apple-touch-icon.png",
@@ -69,5 +75,5 @@ for (const path of [
   );
 }
 console.log(
-  "Verified titles, canonical links, index rules, headers and brand assets for all eight routes.",
+  "Verified titles, canonical links, index rules, headers and brand assets for all ten routes.",
 );

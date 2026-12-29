@@ -17,8 +17,7 @@
 * {
   box-sizing: border-box;
 }
-.history,
-.example {
+.history {
   margin-block: 26px;
   border-top: 1px solid var(--line);
   padding-block: 20px;
@@ -35,20 +34,6 @@
 .pager {
   display: flex;
   justify-content: space-between;
-}
-.example {
-  padding: 6px 20px 14px;
-  background: var(--ink);
-  border-radius: 16px;
-}
-.example p {
-  margin: 12px 0;
-}
-.example input {
-  width: 100%;
-  accent-color: var(--accent);
-  display: block;
-  margin: 16px 0;
 }
 :root {
   color-scheme: dark;
