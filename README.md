@@ -219,7 +219,7 @@ Run the release check in a Git checkout after building. For contracts use `cargo
 
 ## Optional history and hosting
 
-[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and pushes to main or review/phase-9g run separate workflows for the web and CLI, npm SDK, MCP and monitor, Drizzle migrations, Soroban contracts, and Docker. A manual release from main reruns all six checks before deploying the Cloudflare preview. Live browser acceptance is a separate read-only workflow.
+[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and feature branches run six CI workflows. Each push to main runs those checks once through the Cloudflare release workflow. With the deployment token configured, the latest passing revision deploys to the testnet preview and runs hosted browser checks. Manual runs default to validation.
 
 Follow [Neon setup](docs/api/08-data.md#reproduce-phase-5) on an isolated database. Copy [.env.example](.env.example) to `.env.local` at the root. Configure direct `MIGRATION_DATABASE_URL` and `IMPORT_DATABASE_URL` locally for the same Neon endpoint and database as the pooled reader. Give only the pooled reader `DATABASE_URL` to `apps/web/.env.local`. Run `npm run db:migrate` to apply the Drizzle migrations, then repeat `npm run db:import` until both streams catch up. Restart the web server. Check `/api/v1/health` before relying on history.
 

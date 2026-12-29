@@ -4,18 +4,20 @@
 
 ## What runs
 
-The six CI workflows also run on pushes to `review/phase-9g`. SDK CI installs the published 0.1.0 package and the packed workspace candidate in separate directories. The [npm release workflow](../../.github/workflows/publish-sdk.yml) requires a manual dispatch from main with the approved version and the npm publishing environment.
+The six CI workflows run on pull requests and non-main branch pushes. Main pushes call them once through the Cloudflare workflow. SDK CI installs the published 0.1.0 package and the packed workspace candidate in separate directories. The [npm release workflow](../../.github/workflows/publish-sdk.yml) requires a manual dispatch from main with the approved version and the npm publishing environment.
 
 | Workflow | Trigger | Checks and outputs |
 |---|---|---|
-| [Web and CLI CI](../../.github/workflows/ci.yml) | Pull requests, pushes to main and preview releases | Lint, type checking, offline evidence, production build, HTTP smoke and release hygiene. |
-| [SDK and npm Package CI](../../.github/workflows/sdk-ci.yml) | Pull requests, pushes to main and preview releases | Tests, npm pack, isolated installation, dependency audit, live vault review and a seven-day SDK artifact. |
-| [MCP and Monitor Integration CI](../../.github/workflows/mcp-ci.yml) | Pull requests, pushes to main and preview releases | Read-only Stellar calls via SDK and stdio MCP, monitor exit codes and timing checks. |
-| [History Database Migration CI](../../.github/workflows/database-ci.yml) | Pull requests, pushes to main and preview releases | Fresh and legacy Drizzle migrations on an isolated PostgreSQL service. |
-| [Soroban Contracts CI](../../.github/workflows/contracts-ci.yml) | Pull requests, pushes to main and preview releases | Locked Rust tests and reproduction of the deployed Wasm hashes. |
-| [Docker Container CI](../../.github/workflows/docker-ci.yml) | Pull requests, pushes to main and preview releases | Linux image builds and smoke checks for web, tools and importer. |
+| [Web and CLI CI](../../.github/workflows/ci.yml) | Pull requests, branch pushes and reusable main checks | Lint, type checking, offline evidence, production build, HTTP smoke and release hygiene. |
+| [SDK and npm Package CI](../../.github/workflows/sdk-ci.yml) | Pull requests, branch pushes and reusable main checks | Tests, npm pack, isolated installation, dependency audit, live vault review and a seven-day SDK artifact. |
+| [MCP and Monitor Integration CI](../../.github/workflows/mcp-ci.yml) | Pull requests, branch pushes and reusable main checks | Read-only Stellar calls via SDK and stdio MCP, monitor exit codes and timing checks. |
+| [History Database Migration CI](../../.github/workflows/database-ci.yml) | Pull requests, branch pushes and reusable main checks | Fresh and legacy Drizzle migrations on an isolated PostgreSQL service. |
+| [Soroban Contracts CI](../../.github/workflows/contracts-ci.yml) | Pull requests, branch pushes and reusable main checks | Locked Rust tests and reproduction of the deployed Wasm hashes. |
+| [Docker Container CI](../../.github/workflows/docker-ci.yml) | Pull requests, branch pushes and reusable main checks | Linux image builds and smoke checks for web, tools and importer. |
 | [Stellar Testnet Browser Acceptance](../../.github/workflows/acceptance.yml) | Manual | Reads the pinned contracts and validates local Chrome plus hosted Chrome and Firefox. A testnet reset or unavailable reader can fail this run. |
-| [Cloudflare Preview Deployment](../../.github/workflows/preview.yml) | Manual from main, dry run by default | Waits for all six CI workflows, validates the browser and Worker build, and publishes the preview only when requested. |
+| [Cloudflare Preview Deployment](../../.github/workflows/preview.yml) | Main push or manual dispatch | Waits for all six CI workflows, validates the browser and Worker build, and publishes the latest passing main revision when credentials are configured. Manual dispatch defaults to a dry run. |
+
+The [preview health workflow](../../.github/workflows/preview-health.yml) checks the two streams and live receipt twice hourly. A second failure after 30 seconds fails the run and triggers GitHub notifications according to repository settings.
 
 Pull requests get read-only repository access. These workflows never publish to npm, submit testnet transactions, deploy contracts, migrate hosted databases or start a scheduled importer. The Cloudflare release uses OpenNext. Docker provides an independent Linux runtime for self-hosting and testing.
 
@@ -25,11 +27,11 @@ Pull requests get read-only repository access. These workflows never publish to 
 
 ## GitHub setup
 
-1. Push the reviewed changes through a pull request. Enable GitHub Actions. Run the six CI workflows once and select their job names as required checks in the main branch ruleset. Fork pull requests use read-only permissions and need no project secrets.
-2. Create the GitHub environment `cloudflare-preview`. Restrict deployments to main. Enable required reviewers and prevent self-review where supported. Add `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret. Limit token access to the intended account and Workers Scripts edit permissions for this workers.dev project. Follow [Cloudflare's CI guidance](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) and [GitHub deployment protections](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+1. Push reviewed changes directly to main or merge a reviewed pull request. The release workflow serializes deployments, checks the current main SHA before upload and records the prior Worker version. Fork pull requests use read-only permissions and need no project secrets.
+2. Create the GitHub environment `cloudflare-preview`. Restrict deployments to main. A required reviewer will pause each deployment. Add `CLOUDFLARE_ACCOUNT_ID` as an environment variable and `CLOUDFLARE_API_TOKEN` as an environment secret. Limit token access to the intended account and Workers Scripts edit permissions for this workers.dev project. Follow [Cloudflare's CI guidance](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) and [GitHub deployment protections](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 3. Leave the pooled reader in the Worker secret store. Keep Neon owner, importer, wallet and npm credentials out of GitHub. Check the preview origin in [SEO metadata](../../apps/web/app/seo.ts), site smoke test, health monitor and workflows before changing domains.
-4. Refresh the separate importer and verify `node apps/monitor/health.mjs`. In Actions choose **Cloudflare Preview Deployment**, select main and inspect the commit. Leave publish unchecked for validation. Select publish only for an authorized release. Approve the protected job after the checks pass.
-5. Verify the Worker version, run Stellar Testnet Browser Acceptance and follow the [manual test guide](../engineering/manual-testing.md). A post-deploy failure leaves the uploaded version active. Check history lag separately from code regressions. Use the [rollback procedure](cloudflare.md#rollback) for regressions.
+4. Check `node apps/monitor/health.mjs`. In Actions choose **Cloudflare Preview Deployment** and select main. Leave publish unchecked for validation. Select publish to retry an authorized release. Missing credentials produce an explicit skipped deployment in the run summary.
+5. Verify the Worker version and the automatic hosted browser results. Use the [manual test guide](../engineering/manual-testing.md) for wallet approvals. A post-deploy failure leaves the uploaded version active. Check history lag separately from code regressions. Use the [rollback procedure](cloudflare.md#rollback) for regressions.
 
 A scheduled GitHub job is unsuitable for a strict 60-ledger freshness limit. Keep a supervised importer running during demonstrations. No service starts automatically on an external host.
 

@@ -2,6 +2,12 @@
 
 Keyvora uses OpenNext to build the existing Next.js app for Workers. The dedicated Worker is named `keyvora-preview`. The preview uses a public `workers.dev` URL and Stellar testnet. The browser allows signing on localhost only.
 
+## Automatic preview releases
+
+The [GitHub workflow](../../.github/workflows/preview.yml) runs on pushes to main. The [environment setup](ci-and-docker.md#github-setup) explains the credentials. Check the run summary for the uploaded version and rollback target. Compare the active version using `npx wrangler deployments status --config apps/web/wrangler.jsonc`. For a confirmed regression, run `npx wrangler rollback VERSION_ID --config apps/web/wrangler.jsonc` with the recorded previous version. Repeat the smoke and health checks after propagation.
+
+Worker logs record route category, HTTP status and duration. Invocation logging and traces are disabled. Review the rate-limit and health results before changing thresholds. The separate importer owns its own schedule and credentials.
+
 ## Phase 9A preview
 
 [Developer docs](https://keyvora-preview.souvikmandals10.workers.dev/developers), [agent setup](https://keyvora-preview.souvikmandals10.workers.dev/developers/agents) and [account lookup](https://keyvora-preview.souvikmandals10.workers.dev/check-account) are deployed on version ac9b7084-ff09-414f-928d-1e86fee2d998, build tAp6c6ZVjM_rrNZ0z4O1o. This release used 7d26c22 with the Phase 9A UI changes. After propagation, all eight routes passed smoke and metadata checks. Chrome and Firefox passed hosted account, history, navigation and signing restriction checks.
