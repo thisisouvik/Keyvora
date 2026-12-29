@@ -4,6 +4,56 @@
 
 Start in a clean Chrome profile at the [Cloudflare preview](https://keyvora-preview.souvikmandals10.workers.dev). Repeat on Firefox, then on a physical phone. Use only public addresses in the search box. Skip signing until the local wallet section. Mark each row pass, fail or blocked.
 
+## Phase 9B · Read-only wallet session
+
+Use the local review build. From the root run `npm run build` and then `node node_modules/next/dist/bin/next start apps/web -H 127.0.0.1 -p 3111`. In a second terminal run `node scripts/wallet-session.mjs http://127.0.0.1:3111` for clean-browser checks. This uses Chrome and Firefox without injected wallet responses.
+
+In Chrome with Varial, Scopuly or Cactus Link installed, open [the local app](http://127.0.0.1:3111). Use a disposable testnet account. No funds, transaction approvals, signatures or backup files are needed for these steps.
+
+1. Select **Connect wallet** (Wallet on narrow screens), then choose your wallet. If Varial opens in the sidebar, approve access there. Decline the first access request. Confirm there is no connected address.
+2. Retry and approve public address access. Compare the full address in the panel with your wallet. Select **View dashboard**. Check the live result against the same public address in the CLI.
+3. Reload and navigate to Developer docs in the same tab. Check that the connection returns without another permission prompt. Keyvora stores the wallet ID and public address for the tab. Stellar Wallets Kit also remembers selected wallet IDs in browser storage. This does not authenticate the user or prove ownership.
+4. Switch disposable accounts in your wallet and refocus the page. Within 15 seconds the session should clear. Reconnect explicitly. Repeat with site permission revoked. On a different network the connection should fail with a testnet reminder. Never approve a signing request.
+5. Return to testnet, reconnect, disconnect and reload. Confirm the header stays disconnected. For Cactus Link, remove site access in the extension. The public lookup URL may still show the previously viewed public record.
+6. Check the separate local enrollment screen. Its transaction flow uses Varial and requires its own explicit confirmation. Stop before generating keys or signing.
+
+## Phase 9C · Account dashboard
+
+Start the production build on port 3111 using the Phase 9B command with the updated port. Open [Dashboard](http://127.0.0.1:3111/dashboard). For the browser checks run `node scripts/dashboard.mjs http://127.0.0.1:3111` from the root with the Neon reader configured.
+
+1. Select **Choose a wallet** and approve public address access in a disposable testnet wallet. Verify the displayed provider and address. Compare the total testnet XLM balance and active signer count with the account on Stellar Expert. Use Copy address and Copy commitment to compare the full values. Compare the current record with the CLI. Reload the tab and check that the wallet is revalidated before the account appears.
+2. Expand a history entry and inspect its Stellar Expert transaction. Compare its ledger and commitment with the registry. Use **Refresh** to retrieve a fresh live record and the first page of history. The index can lag behind the registry. Refresh also rereads the account balance. Verify the activity rows show only Keyvora registry events.
+3. On the dashboard, open the connected wallet in the sidebar and select Disconnect. The account and history should disappear. Use **View public account** with the addresses below. Check the disconnected label and confirm the lookup clears on reload.
+4. Disconnect the browser from the network and refresh a public record. Expect **Unavailable**. Reconnect and select **Retry**. Compare the resulting status with the live registry.
+
+5. Open **Key details** and **Activity** from the sidebar. On phones use **Menu**. Confirm the selected page is highlighted and the account stays the same. Select **Overview** to see both panels together.
+6. Open **Network status** before or after connecting. Compare the registry and vault checkpoints with the current health response. Select **Refresh status** and verify the contract links. Check that Esc closes the mobile menu and returns focus to Menu.
+
+## Phase 9E · Recovery vault
+
+Use the [local dashboard](http://127.0.0.1:3111/dashboard) with a funded disposable Varial testnet account and its sealed Keyvora backup. This workflow covers one deposit of 1 test XLM.
+
+1. Open **Recovery vault**, select **Deploy vault** and review the account and fee. Approve in Varial and copy the contract address. Reload and inspect the vault with the original owner address and contract ID.
+2. Deposit 1 test XLM. Use a separate vault to test **Withdraw to owner** before freezing.
+3. Select **Freeze vault** only with a verified backup and password. Freezing is permanent. Check that the seal ledger precedes the cutoff.
+4. To use another fee payer, disconnect the owner and connect a different funded Varial wallet. Reopen the vault with the original owner's public address. Enter a funded destination distinct from the owner. Select the backup, enter its password and review the destination, fee payer and fee before approving.
+5. Confirm the destination received exactly 1 test XLM. Check the paid event and refresh the vault. A paid vault has no remaining claim action. After interrupted confirmation, reconnect the same payer and select **Check transaction** before retrying.
+
+### Live receipts
+
+On 29 December 2026, the owner sealed at ledger 6502810. A separate account paid the claim fee and the destination gained 10,000,000 stroops. Direct RPC confirmed the payment and transaction source.
+
+| Action | Ledger | Transaction |
+|---|---:|---|
+| Deploy | 6502811 | [Vault creation](https://stellar.expert/explorer/testnet/tx/4c4d020c5865d118acdfce014b71a1813b823b6e8cd7666f4970d1db21fa5f9a) |
+| Deposit | 6502814 | [Deposit](https://stellar.expert/explorer/testnet/tx/0840d7cfb1527c9801159327732cdb1c8d28193c52848bc5c92bc04dc19f9923) |
+| Freeze | 6502817 | [Cutoff](https://stellar.expert/explorer/testnet/tx/84e915b3bcf5e5ab2d0de73e76970d1cd624320eb907cc9e87022f812ca552d2) |
+| Claim | 6502823 | [Payment](https://stellar.expert/explorer/testnet/tx/92d35497e6db61973dcfcbba468755ecd4e4122e56001c40a1bee0f3edb9edf6) |
+
+Inspect this vault with owner `GB32T66PMLNQJOLQMSXRC2OKC3ESH4IY5S6SZY2IEIRW73HANMVEI6JO` and contract `CBXSZWFRXJSGSW5OCVWU6ABHZGZTDOROKDRAUJHLIYG2VBBGK4TOMFZO`. The fee payer was `GC46YUNHPUFJYT6SEVDVITG3IFQZECA7QBPE4U2APTF3CB2U7Z2O45RP`.
+
+Run `node scripts/recovery-live.mjs --live` to fund fresh disposable accounts and submit real testnet transactions with in-memory signers. For read-only browser checks, use `node scripts/recovery-browser.mjs http://127.0.0.1:3111 GCGT3QWFFFACGZQ3YR47P6VI7R242R6VMSGDLFSDLTWD3GTYF4F3KPKY CACESHORRA2W73RVLOISYYP7WDGUIVV2VAMPLODW2WD7UMDRILICQK7E` with the local build running.
+
 ## Public accounts for this run
 
 | Expected state | Copy this address |
@@ -26,7 +76,7 @@ Testnet can reset and records can expire. If results change, compare against `np
 | 05 | Check pending, then missing, then sealed again. Change the input before the response arrives. | Pending has no seal. Missing has no enrollment. A previous result must never appear as the new account's result. |
 | 06 | With Home loaded, disconnect networking, check an account, reconnect and select Retry. | Verification is unavailable while offline. A fresh live result returns after retry. An outage must never imply a missing key. |
 | 07 | Open indexed history for the multi-revision address on the preview and locally. | Expect HTTP 200. Expand an event, go to page 2 for revision 1 and return to page 1. Check coverage and lag independently. |
-| 08 | Go through How it works to Recovery drill. Open early, missing and late with Enter. Close each with Escape. | Compare addresses with the [recorded drill](../../evidence/phase4/drill.json). Early 6417675 precedes cutoff 6417679. Late 6417681 and missing are denied. These are recorded outcomes. Moving a teaching control does not submit a claim. |
+| 08 | Go through How it works to Recovery drill. Open early, missing and late with Enter. Close each with Escape. | Compare addresses with the [recorded drill](../../evidence/phase4/drill.json). Early 6417675 precedes cutoff 6417679. Late 6417681 and missing are denied. These are recorded outcomes. |
 | 09 | On Developers, open the live JSON and paste the copied URL into a new tab. Expand every FAQ. Use the footer account check. | JSON shows the early record at 6417675. Answers open and close. Footer opens account lookup. |
 | 10 | Click Enroll a key on the preview, then locally without an extension. | Hosted signing is restricted. Local Connect Varial explains how to open the wallet. Neither path should claim success. |
 | 11 | Repeat at 320 px, 200% zoom and phone portrait and landscape. Deny clipboard access and try copying. | Identifiers wrap, controls stay reachable and a failed copy has visible feedback. Check keyboard focus after closing dialogs. |
@@ -43,6 +93,8 @@ Automate the three fresh runs with `node scripts/live-drill.mjs http://127.0.0.1
 
 ## Real wallet acceptance gate
 
+For the current dashboard flow, follow [Phase 9D account management](browser-enrollment.md#phase-9d-account-management).
+
 Use the [installed wallet walkthrough](browser-enrollment.md#installed-wallet-walkthrough) locally with a funded disposable single-signer Varial testnet account. Skip the simulated extension commands. Keep backup and password separate. Never share either.
 
 1. Verify the network, address and contract. Download an encrypted backup. Close the session, reconnect and try an incorrect password. Correct restoration must reproduce the full fingerprint.
@@ -56,7 +108,7 @@ Use the pinned toolchain, installed Chrome and Playwright Firefox. Run from the 
 
 ```sh
 node scripts/smoke-cloudflare.mjs https://keyvora-preview.souvikmandals10.workers.dev
-node scripts/real-user.mjs https://keyvora-preview.souvikmandals10.workers.devundefined
+node scripts/real-user.mjs https://keyvora-preview.souvikmandals10.workers.dev
 node scripts/verify-phase2.mjs --live
 node scripts/verify-drill.mjs --live
 ```

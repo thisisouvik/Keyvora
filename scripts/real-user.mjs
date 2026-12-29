@@ -2,6 +2,7 @@ import { chromium, firefox } from "playwright";
 import assert from "node:assert/strict";
 import drill from "../evidence/phase4/drill.json" with { type: "json" };
 import history from "../evidence/phase3/lifecycle.json" with { type: "json" };
+import { inspectRecoveryVault } from "@keyvora/sdk/vault";
 import { RegistryClient, hex } from "@keyvora/sdk/registry";
 const base = new URL(process.argv[2]).origin;
 const local = ["localhost", "127.0.0.1"].includes(new URL(base).hostname);
@@ -34,6 +35,24 @@ for (const url of [
 ])
   await check(url, 400);
 await check("/unknown-section", 404);
+if (local || process.env.KEYVORA_VAULT_API === "enabled") {
+  const owner = "GB32T66PMLNQJOLQMSXRC2OKC3ESH4IY5S6SZY2IEIRW73HANMVEI6JO";
+  const contract = "CBXSZWFRXJSGSW5OCVWU6ABHZGZTDOROKDRAUJHLIYG2VBBGK4TOMFZO";
+  const route = "/api/v1/accounts/" + owner + "/vaults/";
+  const result = await check(route + contract, 200);
+  assert.equal(result.headers.get("cache-control"), "no-store");
+  assert.deepEqual(
+    await result.json(),
+    await inspectRecoveryVault(owner, contract),
+  );
+  await check(route + "invalid", 400);
+  await check(route + contract + "?network=mainnet", 400);
+  await check(route + drill.registry, 422);
+  await check(path + "/vaults/" + contract, 422);
+  console.log(
+    "Vault API matched SDK and rejected invalid contract, query, code and owner.",
+  );
+}
 const historyExpected = process.env.KEYVORA_HISTORY !== "unavailable";
 await check("/api/v1/health", historyExpected ? 200 : 503);
 for (const limit of [1, 50])
@@ -194,7 +213,8 @@ for (const engine of [chromium, firefox]) {
       await answer.locator("p").waitFor();
       await answer.locator("summary").click();
     }
-    const standaloneLookup = await get("footer .primary").getAttribute("href") === "/check-account";
+    const standaloneLookup =
+      (await get("footer .primary").getAttribute("href")) === "/check-account";
     await get("footer .primary").click();
     if (standaloneLookup) {
       await page.waitForURL(base + "/check-account");
