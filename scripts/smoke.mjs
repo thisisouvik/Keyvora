@@ -29,7 +29,7 @@ try {
   }
   assert.equal(response?.status, 200);
   const html = await response.text();
-  assert.match(html, /Prove your key/);
+  assert.match(html, /Recover a deposit/);
   assert.match(html, /Stellar testnet/);
   console.log("HTTP smoke passed for Keyvora on Stellar testnet.");
 } finally {

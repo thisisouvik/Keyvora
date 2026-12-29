@@ -22,7 +22,7 @@ jobs:
       - run: docker compose --profile '*' build
       - run: docker compose up --wait --wait-timeout 90 web
       - run: docker compose exec -T web node --input-type=module - http://127.0.0.1:3000 < scripts/check-site.mjs
-      - run: docker compose exec -T web node -e "fetch('http://127.0.0.1:3000/').then(r=>r.text()).then(t=>require('node:assert')(t.includes('Prove your key')))"
+      - run: docker compose exec -T web node -e "fetch('http://127.0.0.1:3000/').then(r=>r.text()).then(t=>require('node:assert')(t.includes('Recover a deposit')))"
       - run: docker compose run --rm -T tools node --input-type=module -e 'import "@keyvora/sdk/inspect"; import "@modelcontextprotocol/sdk/server/mcp.js"'
       - run: docker compose run --rm -T importer node --input-type=module -e 'import "./db/config.mjs"'
       - if: always()
