@@ -30,6 +30,25 @@ npm run cli -- status GDEQV2EWPMDMWVO5UKKIMLGZO7T4V7ASXGZYRCU43KP6BFKDQX5JPRJO
 
 This is a historical testnet result. Storage expiration or a network reset can affect later lookups.
 
+## Phase 9D account management
+
+The owner confirmed installed wallet connection. The signing walkthrough below remains a separate check. From the [local dashboard](http://127.0.0.1:3111/dashboard), connect a disposable funded single-signer Varial account. Select the action matching its registry state. Confirm the same address on the enrollment page. A changed selection, mismatched wallet, wrong network or stale revision blocks signing.
+
+- **No binding**. Generate the encrypted file and restore it to check the fingerprint. Review the account, fee and binding operation in Varial. Rejecting the approval should leave the registry empty.
+- **Pending**. Resume with the original file or choose **Replace pending key**. Generate and verify a new file, check both fingerprints and confirm replacement. The earlier backup should fail against the new revision. Cancel before signing to keep the original binding.
+- **Seal**. Restore the current file, acknowledge permanence and check the activation in Varial. Confirm that the dashboard shows the sealed revision and that the receipt matches the CLI.
+- **Sealed**. Select **Verify backup**, check the file and password, then repeat with an incorrect password. Verification reads the registry and decrypts the file locally. It requests no transaction. Replacement is unavailable.
+
+The [live rehearsal](../../scripts/enrollment-live.mjs) runs with `node scripts/enrollment-live.mjs --live`. It funds a new testnet account and submits three transactions using an ephemeral signer. The browser checks use `node scripts/enrollment-browser.mjs http://127.0.0.1:3111 GD5LMQ4WVX3FNOIB4PKXOSFHWOULAOKT3SNO4OI36KMFF6PLZFT6ZEV5` with a clean profile and the Neon reader. Neither test injects a wallet response.
+
+The 29 December 2026 run produced the following public receipts. The CLI confirmed revision 2 and the index caught up through ledger 6502488 with no reported gap.
+
+| Action | Ledger | Testnet transaction |
+|---|---:|---|
+| Bind | 6502474 | [Revision 1](https://stellar.expert/explorer/testnet/tx/419d493f234b3e0b6659033a8a79dc79c2fd3dd38bb03e362c0808483a8ee63c) |
+| Replace | 6502476 | [Revision 2](https://stellar.expert/explorer/testnet/tx/422cdb68fc21cad51df071d6cf4d1be4d59fd2062d89b8188e0133af0070ce51) |
+| Seal | 6502478 | [Permanent proof](https://stellar.expert/explorer/testnet/tx/53291a088588ed94a3097b5c254ec90a00bd7b4364746a7e4076b0457064d820) |
+
 ## Installed wallet walkthrough
 
 1. Run `npm run dev` and open `http://localhost:3000/enroll`. Record the browser and extension versions. Use only a funded disposable classic account with one signer on Stellar testnet.

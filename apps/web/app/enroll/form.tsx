@@ -1,32 +1,36 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { hash } from "@stellar/stellar-sdk";
-import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
-import { enrollmentContext } from "@keyvora/sdk/enrollment";
 import {
-  activationOperation,
-  bindOperation,
   registry,
   RegistryClient,
   hex,
   type Binding,
 } from "@keyvora/sdk/registry";
-import { createBackup, withBackup, fileSize } from "./backup";
+import { createBackup, fileSize } from "./backup";
+import {
+  prepareEnrollment,
+  confirmEnrollment,
+  verifyBackup,
+  fingerprint,
+  EnrollmentNotice,
+} from "./operations";
 import { connect, authorize, checkWallet, Notice } from "./wallet";
 
 const client = new RegistryClient();
-const fingerprint = (key: Uint8Array) => hex(hash(key));
+
 const pendingKey = (owner: string) => `keyvora:testnet:${owner}`;
 export default function Enrollment() {
   const [local, setLocal] = useState(false);
-  useEffect(
-    () =>
-      setLocal(
-        window.isSecureContext &&
-          ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname),
-      ),
-    [],
-  );
+  const [selection, setSelection] = useState("");
+  useEffect(() => {
+    setSelection(location.hash);
+    setLocal(
+      window.isSecureContext &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname),
+    );
+  }, []);
+  const [replace, setReplace] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [owner, setOwner] = useState("");
   const [record, setRecord] = useState<Binding | null>(null);
   const [expected, setExpected] = useState("");
@@ -46,7 +50,7 @@ export default function Enrollment() {
       await task();
     } catch (e) {
       say(
-        e instanceof Notice
+        e instanceof Notice || e instanceof EnrollmentNotice
           ? e.message
           : "Could not confirm testnet state. Check your connection and funded account, then refresh before retrying.",
       );
@@ -55,8 +59,23 @@ export default function Enrollment() {
       setBusy(false);
     }
   }
-  async function refresh(address: string) {
+  async function checkSession(address: string) {
+    const selected = selection;
+    if (selected !== location.hash)
+      throw new Notice("Account selection changed. Reload before continuing.");
+    if (
+      selected &&
+      (selected !== `#account/${address}` ||
+        sessionStorage.getItem("keyvora:wallet:testnet") !==
+          `varial/${address}`)
+    )
+      throw new Notice(
+        "The dashboard account changed. Return to the dashboard and reconnect Varial.",
+      );
     await checkWallet(address);
+  }
+  async function refresh(address: string) {
+    await checkSession(address);
     await client.checkDeployment();
     const { record: live, ledger } = await client.lookup(address);
     const pending = localStorage.getItem(pendingKey(address));
@@ -76,7 +95,15 @@ export default function Enrollment() {
     setWaiting(unresolved);
     setRecord(live);
     setOwner(address);
-    if (live && key && fingerprint(key) !== hex(live.commitment)) {
+    if (live?.sealed || live?.nonce !== record?.nonce) {
+      setReplace(false);
+      setVerified(false);
+      setExpected("");
+    }
+    if (
+      live?.sealed ||
+      (live && key && fingerprint(key) !== hex(live.commitment))
+    ) {
       setKey(undefined);
       setBackup(undefined);
     }
@@ -95,6 +122,7 @@ export default function Enrollment() {
       throw new Notice(
         "Use at least 12 characters, excluding surrounding spaces.",
       );
+    await checkSession(owner);
     say("Encrypting locally…");
     const { file, publicKey } = await createBackup(owner, password);
     setExpected(fingerprint(publicKey));
@@ -109,15 +137,24 @@ export default function Enrollment() {
   }
   async function restore(file: File, password: string) {
     if (file.size !== fileSize) throw new Notice("Choose a Keyvora backup.");
+    await checkSession(owner);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const pk = await withBackup(owner, bytes, password, (pk) => pk).catch(
-      () => {
-        throw new Notice("Check the password, backup file and wallet account.");
-      },
-    );
-    const target = record ? hex(record.commitment) : expected;
-    if (target && target !== fingerprint(pk))
-      throw new Notice("This key does not match the expected fingerprint.");
+    const target = record && !replace ? hex(record.commitment) : expected;
+    setVerified(false);
+    const pk = await verifyBackup(owner, bytes, password, target);
+    if (record?.sealed) {
+      await client.checkDeployment();
+      const { record: live } = await client.lookup(owner);
+      if (
+        !live?.sealed ||
+        live.nonce !== record.nonce ||
+        hex(live.commitment) !== fingerprint(pk)
+      )
+        throw new Notice("The registry changed. Refresh status.");
+      setVerified(true);
+      say("Backup verified locally against the sealed key.");
+      return;
+    }
     setKey(pk);
     setBackup(bytes);
     say("Backup verified locally.");
@@ -132,28 +169,20 @@ export default function Enrollment() {
           throw new Notice(
             "Another submission may be pending. Refresh status.",
           );
-        await checkWallet(owner);
-        await client.checkDeployment();
-        const { record: live } = await client.lookup(owner);
-        if (
-          live?.sealed ||
-          live?.nonce !== record?.nonce ||
-          (live && hex(live.commitment) !== fingerprint(key))
-        )
-          throw new Notice("The registry changed. Refresh status.");
-        let op: ReturnType<typeof bindOperation>;
-        if (live) {
-          const bytes = await client.challenge(owner, live, key);
-          const proof = await withBackup(owner, backup, password, (_, sk) =>
-            ml_dsa65.sign(bytes, sk, { context: enrollmentContext }),
-          ).catch(() => {
-            throw new Notice("Check your backup password.");
-          });
-          op = activationOperation(owner, live, key, proof);
-        } else op = bindOperation(owner, key);
-        const prepared = await client.prepare(owner, op);
-        say(`Review the ${live ? "seal" : "binding"} and fee in Varial.`);
+        await checkSession(owner);
+        const sealing = !!record && !replace;
+        const prepared = await prepareEnrollment(
+          client,
+          owner,
+          record,
+          key,
+          backup,
+          password,
+          replace,
+        );
+        say(`Review the ${sealing ? "seal" : "binding"} and fee in Varial.`);
         const signed = await authorize(owner, prepared);
+        await checkSession(owner);
         const id = hex(signed.hash());
         localStorage.setItem(
           pendingKey(owner),
@@ -162,18 +191,28 @@ export default function Enrollment() {
         setTx(id);
         setWaiting(id);
         say("Waiting for ledger confirmation…");
-        await client.submit(signed);
+        const receipt = await client.submit(signed);
+        await confirmEnrollment(client, owner, receipt, key, record, sealing);
         await refresh(owner);
       },
     );
   }
   const sealed = record?.sealed;
-  const step = sealed ? 4 : record && key ? 3 : key ? 2 : owner ? 1 : 0;
-  const target = record
-    ? hex(record.commitment)
-    : key
-      ? fingerprint(key)
-      : expected;
+  const step = sealed
+    ? 4
+    : record && key && !replace
+      ? 3
+      : key
+        ? 2
+        : owner
+          ? 1
+          : 0;
+  const target =
+    record && !replace
+      ? hex(record.commitment)
+      : key
+        ? fingerprint(key)
+        : expected;
   return (
     <div className="enroll-card">
       <small>
@@ -188,7 +227,7 @@ export default function Enrollment() {
           [
             "Connect your wallet",
             "Verify a backup",
-            "Bind your key",
+            replace ? "Replace pending key" : "Bind your key",
             "Seal your proof",
             "Key sealed",
           ][step]
@@ -201,6 +240,11 @@ export default function Enrollment() {
         </p>
       ) : (
         <>
+          {selection && !owner && (
+            <p>
+              Dashboard account<code>{selection.slice(9)}</code>
+            </p>
+          )}
           {!owner ? (
             <button
               type="button"
@@ -208,7 +252,7 @@ export default function Enrollment() {
               className="primary"
               onClick={() => run(async () => refresh(await connect()))}
             >
-              Connect Varial →
+              {selection ? "Confirm Varial account" : "Connect Varial"} →
             </button>
           ) : (
             <>
@@ -221,13 +265,56 @@ export default function Enrollment() {
               </details>
               {target && (
                 <p>
-                  Public fingerprint<code>{target}</code>
+                  {replace ? "New fingerprint" : "Public fingerprint"}
+                  <code>{target}</code>
+                </p>
+              )}
+              {replace && record && (
+                <p>
+                  Current pending fingerprint
+                  <code>{hex(record.commitment)}</code>
                 </p>
               )}
               <fieldset disabled={busy}>
-                {!waiting && !sealed && !key && (
+                {replace && !waiting && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => {
+                      setReplace(false);
+                      setExpected("");
+                      setKey(undefined);
+                      setBackup(undefined);
+                      say("Replacement cancelled.");
+                    }}
+                  >
+                    Cancel replacement
+                  </button>
+                )}
+                {!waiting && !key && (
                   <>
-                    {!record && !expected && (
+                    {record && !sealed && !replace && (
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => {
+                          setReplace(true);
+                          say(
+                            "Create a new backup to replace the pending key.",
+                          );
+                        }}
+                      >
+                        Replace pending key
+                      </button>
+                    )}
+                    {replace && (
+                      <p>
+                        The previous backup will no longer match this binding.
+                        The current binding remains pending until the new
+                        binding is confirmed.
+                      </p>
+                    )}
+                    {(!record || replace) && !expected && (
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
@@ -252,38 +339,42 @@ export default function Enrollment() {
                         </button>
                       </form>
                     )}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const form = e.currentTarget;
-                        const file = form.backup.files[0];
-                        const password = form.pass.value;
-                        form.pass.value = "";
-                        run(() => restore(file, password));
-                      }}
-                    >
-                      <label>
-                        Restore a .kvbackup file
-                        <input
-                          type="file"
-                          name="backup"
-                          accept=".kvbackup"
-                          required
-                        />
-                      </label>
-                      <label>
-                        Backup password
-                        <input
-                          type="password"
-                          name="pass"
-                          autoComplete="off"
-                          required
-                        />
-                      </label>
-                      <button type="submit" className="primary">
-                        Restore locally →
-                      </button>
-                    </form>
+                    {(!replace || expected) && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const form = e.currentTarget;
+                          const file = form.backup.files[0];
+                          const password = form.pass.value;
+                          form.pass.value = "";
+                          run(() => restore(file, password));
+                        }}
+                      >
+                        <label>
+                          {sealed
+                            ? "Check a .kvbackup file"
+                            : "Restore a .kvbackup file"}
+                          <input
+                            type="file"
+                            name="backup"
+                            accept=".kvbackup"
+                            required
+                          />
+                        </label>
+                        <label>
+                          Backup password
+                          <input
+                            type="password"
+                            name="pass"
+                            autoComplete="off"
+                            required
+                          />
+                        </label>
+                        <button type="submit" className="primary">
+                          {sealed ? "Verify backup" : "Restore locally"} →
+                        </button>
+                      </form>
+                    )}
                   </>
                 )}
                 {!waiting && !sealed && key && (
@@ -296,7 +387,7 @@ export default function Enrollment() {
                       run(() => submit(password));
                     }}
                   >
-                    {record ? (
+                    {record && !replace ? (
                       <>
                         <p>
                           Sealing publishes your public key and proof. A sealed
@@ -323,13 +414,25 @@ export default function Enrollment() {
                         binding.
                       </p>
                     )}
+                    {replace && (
+                      <label>
+                        <input type="checkbox" required /> I understand this
+                        replaces my pending key.
+                      </label>
+                    )}
                     <button type="submit" className="primary">
-                      {record ? "Seal proof" : "Bind key"} →
+                      {replace
+                        ? "Replace binding"
+                        : record
+                          ? "Seal proof"
+                          : "Bind key"}{" "}
+                      →
                     </button>
                   </form>
                 )}
                 {sealed ? (
                   <>
+                    {verified && <p>Backup matches the sealed fingerprint.</p>}
                     <p>
                       Revision {String(record.nonce)} · Ledger {sealed.ledger}
                     </p>
@@ -353,6 +456,9 @@ export default function Enrollment() {
                 >
                   Start over
                 </button>
+                <a className="link" href="/dashboard">
+                  Back to dashboard
+                </a>
               </fieldset>
               {tx && (
                 <a

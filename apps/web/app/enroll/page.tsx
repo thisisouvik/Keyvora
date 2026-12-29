@@ -8,19 +8,20 @@ export default function Page() {
     <>
       <header>
         <Brand />
-        <a className="check" href="/check-account">
-          Check account
+        <a className="check" href="/dashboard">
+          Dashboard
         </a>
       </header>
       <main className="enroll">
         <div>
           <small>Stellar testnet · Local preview</small>
           <h1>
-            Enroll a <em>key.</em>
+            Manage your <em>key.</em>
           </h1>
           <p>
-            Use a funded, disposable Varial account. Two wallet approvals bind
-            your public fingerprint and seal the proof.
+            Use a funded, disposable Varial testnet account. New keys require
+            one approval to bind and another to seal. You can check an existing
+            backup locally.
           </p>
           <p>
             Keep your encrypted backup and password separately. Keyvora cannot
