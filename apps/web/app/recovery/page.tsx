@@ -17,12 +17,16 @@ export default function Page() {
       </header>
       <main className="enroll recovery">
         <section>
-          <small>Stellar testnet · Local review</small>
+          <small>Stellar testnet · Vault inspection</small>
           <h1>Recovery vault</h1>
           <p>
-            Test recovery with one deposit of 1 test XLM. Use a disposable
-            Varial account and a sealed Keyvora backup.
+            Check a vault on Stellar or inspect the example payout. Signing
+            requires a local session with a disposable Varial account and a
+            sealed backup.
           </p>
+          <a className="link" href="#example">
+            Verify a paid vault ↗
+          </a>
           <ol>
             <li>Deploy a vault and deposit test XLM.</li>
             <li>

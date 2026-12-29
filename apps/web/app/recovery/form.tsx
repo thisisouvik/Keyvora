@@ -5,6 +5,7 @@ import { StrKey, type Transaction } from "@stellar/stellar-sdk";
 import { RegistryClient, hex } from "@keyvora/sdk/registry";
 import { authorize, checkWallet, Notice } from "../enroll/wallet";
 import { fileSize } from "../enroll/backup";
+import { Inspection } from "./inspection";
 import { Copy } from "../copy";
 import {
   inspectVault,
@@ -45,6 +46,7 @@ function currentPayer() {
 
 export default function Recovery() {
   const [local, setLocal] = useState(false);
+  const [example, setExample] = useState(false);
   const [payer, setPayer] = useState("");
   const [vault, setVault] = useState<Vault | null>(null);
   const [review, setReview] = useState<Review>();
@@ -59,6 +61,14 @@ export default function Recovery() {
       window.isSecureContext &&
       ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
     setLocal(enabled);
+    const update = () => setExample(location.hash === "#example");
+    update();
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+
+  useEffect(() => {
+    const enabled = local;
     if (!enabled) return;
     try {
       const account = currentPayer();
@@ -83,7 +93,7 @@ export default function Recovery() {
       setPayer("");
       say("Browser storage is unavailable. Reconnect before continuing.");
     }
-  }, []);
+  }, [local]);
 
   async function run(task: () => Promise<void>) {
     if (lock.current || !local) return;
@@ -233,253 +243,247 @@ export default function Recovery() {
       {labels[action]}
     </button>
   );
+  if (!local || example) return <Inspection example={example} local={local} />;
   const available = vault?.owner === payer;
   return (
     <div className="enroll-card">
-      {!local ? (
-        <p>
-          Signing is restricted to local review. You can still run the
-          disposable drill.
-        </p>
-      ) : (
-        <>
-          {payer && (
+      <>
+        {payer && (
+          <p>
+            Varial fee payer<code>{payer}</code>
+          </p>
+        )}
+        {vault && (
+          <section aria-label="Vault status">
+            <h2>
+              {vault.paidTo
+                ? "Paid"
+                : vault.cutoff
+                  ? "Frozen"
+                  : vault.deposited
+                    ? "Deposit confirmed"
+                    : "Ready for deposit"}
+            </h2>
             <p>
-              Varial fee payer<code>{payer}</code>
+              Vault contract<code>{vault.id}</code>
             </p>
-          )}
-          {vault && (
-            <section aria-label="Vault status">
-              <h2>
-                {vault.paidTo
-                  ? "Paid"
-                  : vault.cutoff
-                    ? "Frozen"
-                    : vault.deposited
-                      ? "Deposit confirmed"
-                      : "Ready for deposit"}
-              </h2>
+            <Copy label="Copy vault address" value={vault.id} />
+            <p>
+              Original owner<code>{vault.owner}</code>
+            </p>
+            <dl>
+              <dt>Deposit</dt>
+              <dd>{vault.deposited ? "1 test XLM" : "None"}</dd>
+              <dt>Seal ledger</dt>
+              <dd>{vault.seal.toLocaleString("en-US")}</dd>
+              <dt>Freeze ledger</dt>
+              <dd>{vault.cutoff?.toLocaleString("en-US") ?? "Open"}</dd>
+            </dl>
+            {vault.paidTo && (
               <p>
-                Vault contract<code>{vault.id}</code>
+                Paid to<code>{vault.paidTo}</code>
               </p>
-              <Copy label="Copy vault address" value={vault.id} />
-              <p>
-                Original owner<code>{vault.owner}</code>
-              </p>
-              <dl>
-                <dt>Deposit</dt>
-                <dd>{vault.deposited ? "1 test XLM" : "None"}</dd>
-                <dt>Seal ledger</dt>
-                <dd>{vault.seal.toLocaleString("en-US")}</dd>
-                <dt>Freeze ledger</dt>
-                <dd>{vault.cutoff?.toLocaleString("en-US") ?? "Open"}</dd>
-              </dl>
-              {vault.paidTo && (
+            )}
+          </section>
+        )}
+        <fieldset disabled={busy}>
+          {pending ? (
+            <>
+              <h2>Check confirmation</h2>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => run(() => reconcile(pending))}
+              >
+                Check transaction
+              </button>
+            </>
+          ) : review ? (
+            <form
+              className="review"
+              onSubmit={(event) => {
+                event.preventDefault();
+                run(() => submit(review));
+              }}
+            >
+              <h2>{labels[review.action]}</h2>
+              {review.destination && (
                 <p>
-                  Paid to<code>{vault.paidTo}</code>
+                  Destination<code>{review.destination}</code>
                 </p>
               )}
-            </section>
-          )}
-          <fieldset disabled={busy}>
-            {pending ? (
-              <>
-                <h2>Check confirmation</h2>
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => run(() => reconcile(pending))}
-                >
-                  Check transaction
-                </button>
-              </>
-            ) : review ? (
-              <form
-                className="review"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  run(() => submit(review));
+              {review.action === "freeze" && (
+                <p>
+                  Freezing is permanent. You will need the matching backup to
+                  claim this deposit.
+                </p>
+              )}
+              <p>Maximum fee {review.tx.fee} stroops</p>
+              <label>
+                <input type="checkbox" required /> I reviewed the account,
+                action and fee.
+              </label>
+              <button type="submit" className="primary">
+                Approve in Varial
+              </button>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  setReview(undefined);
+                  say("Review cancelled.");
                 }}
               >
-                <h2>{labels[review.action]}</h2>
-                {review.destination && (
-                  <p>
-                    Destination<code>{review.destination}</code>
-                  </p>
-                )}
-                {review.action === "freeze" && (
-                  <p>
-                    Freezing is permanent. You will need the matching backup to
-                    claim this deposit.
-                  </p>
-                )}
-                <p>Maximum fee {review.tx.fee} stroops</p>
+                Cancel
+              </button>
+            </form>
+          ) : !vault ? (
+            <>
+              <h2>Start or reopen a vault</h2>
+              {payer ? (
+                actionButton("deploy")
+              ) : (
+                <a className="primary" href="/dashboard">
+                  Connect Varial on the dashboard
+                </a>
+              )}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const data = new FormData(event.currentTarget);
+                  run(() =>
+                    open(
+                      String(data.get("owner")).trim(),
+                      String(data.get("vault")).trim(),
+                    ),
+                  );
+                }}
+              >
                 <label>
-                  <input type="checkbox" required /> I reviewed the account,
-                  action and fee.
+                  Original owner
+                  <input
+                    name="owner"
+                    defaultValue={payer}
+                    autoComplete="off"
+                    spellCheck={false}
+                    required
+                  />
                 </label>
-                <button type="submit" className="primary">
-                  Approve in Varial
-                </button>
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
-                    setReview(undefined);
-                    say("Review cancelled.");
-                  }}
-                >
-                  Cancel
+                <label>
+                  Vault contract address
+                  <input
+                    name="vault"
+                    autoComplete="off"
+                    spellCheck={false}
+                    required
+                  />
+                </label>
+                <button type="submit" className="link">
+                  Inspect vault
                 </button>
               </form>
-            ) : !vault ? (
-              <>
-                <h2>Start or reopen a vault</h2>
-                {payer ? (
-                  actionButton("deploy")
+            </>
+          ) : (
+            <>
+              {!vault.paidTo && !payer && (
+                <a className="link" href="/dashboard">
+                  Connect Varial to continue
+                </a>
+              )}
+              {!vault.paidTo && payer && !vault.cutoff && !available && (
+                <p>Connect the original owner to manage an open vault.</p>
+              )}
+              {!vault.paidTo &&
+                available &&
+                !vault.cutoff &&
+                (!vault.deposited ? (
+                  actionButton("deposit")
                 ) : (
-                  <a className="primary" href="/dashboard">
-                    Connect Varial on the dashboard
-                  </a>
-                )}
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const data = new FormData(event.currentTarget);
-                    run(() =>
-                      open(
-                        String(data.get("owner")).trim(),
-                        String(data.get("vault")).trim(),
-                      ),
-                    );
-                  }}
-                >
-                  <label>
-                    Original owner
-                    <input
-                      name="owner"
-                      defaultValue={payer}
-                      autoComplete="off"
-                      spellCheck={false}
-                      required
-                    />
-                  </label>
-                  <label>
-                    Vault contract address
-                    <input
-                      name="vault"
-                      autoComplete="off"
-                      spellCheck={false}
-                      required
-                    />
-                  </label>
-                  <button type="submit" className="link">
-                    Inspect vault
-                  </button>
-                </form>
-              </>
-            ) : (
-              <>
-                {!vault.paidTo && !payer && (
-                  <a className="link" href="/dashboard">
-                    Connect Varial to continue
-                  </a>
-                )}
-                {!vault.paidTo && payer && !vault.cutoff && !available && (
-                  <p>Connect the original owner to manage an open vault.</p>
-                )}
-                {!vault.paidTo &&
-                  available &&
-                  !vault.cutoff &&
-                  (!vault.deposited ? (
-                    actionButton("deposit")
-                  ) : (
-                    <>
-                      {actionButton("freeze")} {actionButton("withdraw")}
-                    </>
-                  ))}
-                {!vault.paidTo &&
-                  vault.cutoff &&
-                  (vault.seal >= vault.cutoff ? (
-                    <p>The seal came too late for this vault.</p>
-                  ) : (
-                    payer && (
-                      <form
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          const form = event.currentTarget;
-                          run(() => prepare("claim", form));
-                        }}
-                      >
-                        <p>
-                          Use the owner's backup. The connected Varial account
-                          pays the fee and may be a different account.
-                        </p>
-                        <label>
-                          Funded destination
-                          <input
-                            name="destination"
-                            required
-                            autoComplete="off"
-                            spellCheck={false}
-                          />
-                        </label>
-                        <label>
-                          Encrypted backup
-                          <input
-                            type="file"
-                            name="backup"
-                            accept=".kvbackup"
-                            required
-                          />
-                        </label>
-                        <label>
-                          Backup password
-                          <input
-                            type="password"
-                            name="password"
-                            required
-                            autoComplete="off"
-                          />
-                        </label>
-                        <button type="submit" className="primary">
-                          Review claim
-                        </button>
-                      </form>
-                    )
-                  ))}
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => run(() => open(vault.owner, vault.id))}
-                >
-                  Refresh vault
-                </button>
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
-                    setVault(null);
-                    setReceipt("");
-                    say("");
-                  }}
-                >
-                  Change vault
-                </button>
-              </>
-            )}
-          </fieldset>
-          {(pending || receipt) && (
-            <a
-              href={`${explorer}/tx/${pending?.hash ?? receipt}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View transaction on Stellar Expert ↗
-            </a>
+                  <>
+                    {actionButton("freeze")} {actionButton("withdraw")}
+                  </>
+                ))}
+              {!vault.paidTo &&
+                vault.cutoff &&
+                (vault.seal >= vault.cutoff ? (
+                  <p>The seal came too late for this vault.</p>
+                ) : (
+                  payer && (
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const form = event.currentTarget;
+                        run(() => prepare("claim", form));
+                      }}
+                    >
+                      <p>
+                        Use the owner's backup. The connected Varial account
+                        pays the fee and may be a different account.
+                      </p>
+                      <label>
+                        Funded destination
+                        <input
+                          name="destination"
+                          required
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+                      </label>
+                      <label>
+                        Encrypted backup
+                        <input
+                          type="file"
+                          name="backup"
+                          accept=".kvbackup"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Backup password
+                        <input
+                          type="password"
+                          name="password"
+                          required
+                          autoComplete="off"
+                        />
+                      </label>
+                      <button type="submit" className="primary">
+                        Review claim
+                      </button>
+                    </form>
+                  )
+                ))}
+              <button
+                type="button"
+                className="link"
+                onClick={() => run(() => open(vault.owner, vault.id))}
+              >
+                Refresh vault
+              </button>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  setVault(null);
+                  setReceipt("");
+                  say("");
+                }}
+              >
+                Change vault
+              </button>
+            </>
           )}
-        </>
-      )}
+        </fieldset>
+        {(pending || receipt) && (
+          <a
+            href={`${explorer}/tx/${pending?.hash ?? receipt}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View transaction on Stellar Expert ↗
+          </a>
+        )}
+      </>
       <output aria-live="polite">{message}</output>
     </div>
   );

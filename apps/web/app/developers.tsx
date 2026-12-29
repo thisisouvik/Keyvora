@@ -4,9 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import "./developers.css";
 
-const vaultOwner = "GB32T66PMLNQJOLQMSXRC2OKC3ESH4IY5S6SZY2IEIRW73HANMVEI6JO";
-const vaultContract =
-  "CBXSZWFRXJSGSW5OCVWU6ABHZGZTDOROKDRAUJHLIYG2VBBGK4TOMFZO";
+import { vaultOwner, vaultContract } from "./recovery/example";
 const vaultPath = `/api/v1/accounts/${vaultOwner}/vaults/${vaultContract}`;
 const clone = "git clone https://github.com/thisisouvik/Keyvora.git";
 const install = `${clone}
@@ -163,9 +161,7 @@ export function DeveloperDocs({ address }: { address: string }) {
         <div>
           <section id="sdk">
             <h2>TypeScript SDK</h2>
-            <p>
-              Install the published SDK from npm using Node 24.19.x.
-            </p>
+            <p>Install the published SDK from npm using Node 24.19.x.</p>
             <Snippet
               label="Terminal · your application"
               code={
