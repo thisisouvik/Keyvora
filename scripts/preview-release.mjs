@@ -43,8 +43,9 @@ if (head !== sha) {
   console.log("Rollback target", previous);
   execFileSync(
     process.execPath,
-    [wrangler, "deploy", "--message", `Keyvora ${sha}`],
-    { stdio: "inherit" },
+    [wrangler, "deploy", "--config", "wrangler.jsonc", "--message", `Keyvora ${sha}`],
+    // The checked OpenNext build is already complete. Upload it directly.
+    { stdio: "inherit", env: { ...process.env, OPEN_NEXT_DEPLOY: "true" } },
   );
   const version = current();
   assert.notEqual(version, previous);

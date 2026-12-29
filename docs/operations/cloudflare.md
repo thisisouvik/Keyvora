@@ -8,6 +8,12 @@ The [GitHub workflow](../../.github/workflows/preview.yml) runs on pushes to mai
 
 Worker logs record route category, HTTP status and duration. Invocation logging and traces are disabled. Review the rate-limit and health results before changing thresholds. The separate importer owns its own schedule and credentials.
 
+## Phase 9I preview
+
+The [verified manual deployment](https://github.com/thisisouvik/Keyvora/commit/cf4ff0f) on 29 December 2026 used Worker version `ed993c6f-9862-429f-a62a-da9f4ce53415`, deployment `e28bef60-bd2f-4ae5-b507-28c5bf410c03` and build `iumWBKqHVf5QiW9D36zLI`. The earlier version `ac9b7084-ff09-414f-928d-1e86fee2d998` is its rollback target. The public dashboard, payout, reader, four rate limits and local signing restrictions passed verification.
+
+The [first main run](https://github.com/thisisouvik/Keyvora/actions/runs/52553207347) passed validation before the GitHub token was configured. The owner subsequently added the environment secret. For later releases use the rollback target in each run summary.
+
 ## Phase 9A preview
 
 [Developer docs](https://keyvora-preview.souvikmandals10.workers.dev/developers), [agent setup](https://keyvora-preview.souvikmandals10.workers.dev/developers/agents) and [account lookup](https://keyvora-preview.souvikmandals10.workers.dev/check-account) are deployed on version ac9b7084-ff09-414f-928d-1e86fee2d998, build tAp6c6ZVjM_rrNZ0z4O1o. This release used 7d26c22 with the Phase 9A UI changes. After propagation, all eight routes passed smoke and metadata checks. Chrome and Firefox passed hosted account, history, navigation and signing restriction checks.
