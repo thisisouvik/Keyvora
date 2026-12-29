@@ -43,6 +43,8 @@ Validate address checksum and account type. Pin the deployment server-side. Reje
 
 ## Privacy and cost
 
+The Phase 9H Worker uses separate per-client budgets for regular reads, vaults, health and invalid inputs. A 429 response includes `Retry-After` in seconds. Respect the delay before sending another request. The [reliability review](../operations/reliability-review.md) covers local fallback behavior and deployment checks.
+
 Store no private keys, backup material, wallet sessions, identity documents, IP analytics or raw signed requests. Hashes and public account histories are linkable. Explain this before enrollment. Keep only the public fields required for verification. Use a short-lived test database and review retention after judging.
 
 ## Reproduce Phase 5
