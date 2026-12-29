@@ -2,7 +2,7 @@ name: SDK and npm Package CI
 on:
   pull_request:
   push:
-    branches: [main, review/phase-9g]
+    branches-ignore: [main]
   workflow_call:
 permissions:
   contents: read
