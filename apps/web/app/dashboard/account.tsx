@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿import { retryNotice } from "../retry";
+import { useEffect, useState } from "react";
 
 type Account = {
   stroops: string;
@@ -18,7 +19,7 @@ function xlm(stroops: string) {
 
 export function Balance({ address }: { address: string }) {
   const [account, setAccount] = useState<Account | null>();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -29,7 +30,11 @@ export function Balance({ address }: { address: string }) {
           AbortSignal.timeout(15000),
         ]),
       });
-      if (!response.ok) throw Error();
+      if (response.status === 429) {
+        if (!controller.signal.aborted) setFailed(retryNotice(response));
+        return;
+      }
+      if (!response.ok) throw new Error();
       const data = await response.json();
       if (
         data.address !== address ||
@@ -43,7 +48,8 @@ export function Balance({ address }: { address: string }) {
       if (!controller.signal.aborted) setAccount(data.account);
     }
     load().catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
+      if (!controller.signal.aborted)
+        setFailed("Refresh to retry the account check.");
     });
     return () => controller.abort();
   }, [address]);
@@ -84,7 +90,7 @@ export function Balance({ address }: { address: string }) {
       ) : account === null ? (
         <p>Fund this disposable account before enrollment.</p>
       ) : (
-        failed && <p>Refresh to retry the account check.</p>
+        failed && <p>{failed}</p>
       )}
     </section>
   );
@@ -105,7 +111,7 @@ export function NetworkStatus({ detailed = false }: { detailed?: boolean }) {
     degraded: boolean;
     streams: Stream[];
   }>();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -116,6 +122,10 @@ export function NetworkStatus({ detailed = false }: { detailed?: boolean }) {
           AbortSignal.timeout(attempt ? 18000 : 12000),
         ]),
       });
+      if (response.status === 429) {
+        if (!controller.signal.aborted) setFailed(retryNotice(response));
+        return;
+      }
       if (!response.ok) throw Error();
       const data = await response.json();
       if (
@@ -135,7 +145,7 @@ export function NetworkStatus({ detailed = false }: { detailed?: boolean }) {
       if (!controller.signal.aborted) setStatus(data);
     }
     load().catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
+      if (!controller.signal.aborted) setFailed("Network status unavailable");
     });
     return () => controller.abort();
   }, [attempt]);
@@ -150,7 +160,7 @@ export function NetworkStatus({ detailed = false }: { detailed?: boolean }) {
             disabled={!status && !failed}
             onClick={() => {
               setStatus(undefined);
-              setFailed(false);
+              setFailed("");
               refresh((n) => n + 1);
             }}
           >
@@ -161,7 +171,7 @@ export function NetworkStatus({ detailed = false }: { detailed?: boolean }) {
           {status
             ? `Latest ledger ${status.head.toLocaleString("en-US")} · ${status.degraded ? "Index delayed or incomplete" : "Index up to date"}`
             : failed
-              ? "Network status unavailable"
+              ? failed
               : "Checking testnet status…"}
         </p>
         {status?.streams.map((stream) => (
@@ -212,7 +222,7 @@ export function NetworkStatus({ detailed = false }: { detailed?: boolean }) {
           </span>
         </>
       ) : failed ? (
-        "Network status unavailable"
+        failed
       ) : (
         "Checking testnet status…"
       )}

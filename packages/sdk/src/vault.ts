@@ -114,8 +114,12 @@ export async function inspectVault(
 }
 
 /** Inspect one owner-operated vault. A timing result never authorizes a claim. */
-export async function inspectRecoveryVault(account: string, contract: string) {
-  const vault = await inspectVault(new RegistryClient(), account, contract);
+export async function inspectRecoveryVault(
+  account: string,
+  contract: string,
+  client = new RegistryClient(),
+) {
+  const vault = await inspectVault(client, account, contract);
   return {
     network: "testnet",
     registry: registry.contract,

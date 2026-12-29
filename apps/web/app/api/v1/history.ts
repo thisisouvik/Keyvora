@@ -1,14 +1,45 @@
 import { neon } from "@neondatabase/serverless";
 import { registry, RegistryClient, hex } from "@keyvora/sdk/registry";
-import { Keypair, StrKey, xdr } from "@stellar/stellar-sdk";
+import { Keypair, StrKey, xdr, rpc } from "@stellar/stellar-sdk";
+import { throttle } from "./limits.ts";
 import { inspectRecoveryVault, RecoveryNotice } from "@keyvora/sdk/vault";
 
 const contract = registry.contract;
 const headers = { "Cache-Control": "no-store" };
 const fail = (status: number, error: string) =>
   Response.json({ error }, { status, headers });
-let until = 0;
-let count = 0;
+function readClient(deadline: number) {
+  const server = new rpc.Server(registry.rpcUrl, { timeout: 9000 });
+  server.httpClient.interceptors.request.use((config) => {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw Error("Read deadline exceeded");
+    config.timeout = remaining;
+    return config;
+  });
+  return new RegistryClient(server);
+}
+
+async function readChain<T>(query: (client: RegistryClient) => Promise<T>) {
+  const deadline = Date.now() + 9000;
+  try {
+    return await query(readClient(deadline));
+  } catch (error) {
+    const cause = error as {
+      response?: { status: number; headers?: Record<string, string> };
+      code?: string;
+    };
+    const status = cause.response?.status;
+    if (
+      cause.response?.headers?.["retry-after"] ||
+      (![502, 503, 504].includes(status ?? 0) &&
+        cause.code !== "ERR_NETWORK") ||
+      deadline - Date.now() < 1000
+    )
+      throw error;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    return query(readClient(deadline));
+  }
+}
 
 export async function read(
   request: Request,
@@ -16,46 +47,53 @@ export async function read(
   address = "",
   vault = "",
 ) {
-  // Shared per warm instance. Never retain visitor identifiers.
-  const now = Date.now();
-  if (now >= until) {
-    until = now + 60000;
-    count = 0;
-  }
-  if (++count > 120) return fail(429, "rate_limited");
-  const params = new URL(request.url).searchParams;
-  const limit = params.get("limit") ?? "20";
-  const cursor = params.get("cursor");
-  if (mode !== "health" && !StrKey.isValidEd25519PublicKey(address))
-    return fail(400, "invalid_address");
-  for (const key of params.keys()) {
-    if (
-      mode !== "events" ||
-      !["limit", "cursor"].includes(key) ||
-      params.getAll(key).length !== 1
-    )
-      return fail(400, "invalid_query");
-  }
-  if (!/^([1-9]|[1-4][0-9]|50)$/.test(limit)) return fail(400, "invalid_limit");
-  if (cursor !== null && !/^[0-9]{19}-[0-9]{10}$/.test(cursor))
-    return fail(400, "invalid_cursor");
+  const invalid = async (reason: string) =>
+    (await throttle(request, "INVALID")) ?? fail(400, reason);
   try {
+    const params = new URL(request.url).searchParams;
+    const limit = params.get("limit") ?? "20";
+    const cursor = params.get("cursor");
+    if (mode !== "health" && !StrKey.isValidEd25519PublicKey(address))
+      return await invalid("invalid_address");
+    for (const key of params.keys()) {
+      if (
+        mode !== "events" ||
+        !["limit", "cursor"].includes(key) ||
+        params.getAll(key).length !== 1
+      )
+        return await invalid("invalid_query");
+    }
+    if (!/^([1-9]|[1-4][0-9]|50)$/.test(limit))
+      return await invalid("invalid_limit");
+    if (cursor !== null && !/^[0-9]{19}-[0-9]{10}$/.test(cursor))
+      return await invalid("invalid_cursor");
+    if (mode === "vault" && !StrKey.isValidContract(vault))
+      return await invalid("invalid_contract");
+    const limited = await throttle(
+      request,
+      mode === "vault" ? "VAULT" : mode === "health" ? "HEALTH" : "READ",
+    );
+    if (limited) return limited;
     if (mode === "vault") {
-      if (!StrKey.isValidContract(vault)) return fail(400, "invalid_contract");
-      return Response.json(await inspectRecoveryVault(address, vault), {
-        headers,
-      });
+      return Response.json(
+        await readChain((client) =>
+          inspectRecoveryVault(address, vault, client),
+        ),
+        {
+          headers,
+        },
+      );
     }
     if (mode === "profile") {
-      const client = new RegistryClient();
-      await client.checkDeployment();
       const key = xdr.LedgerKey.account(
         new xdr.LedgerKeyAccount({
           accountId: Keypair.fromPublicKey(address).xdrPublicKey(),
         }),
       );
-      const { entries, latestLedger } =
-        await client.server.getLedgerEntries(key);
+      const { entries, latestLedger } = await readChain(async (client) => {
+        await client.checkDeployment();
+        return client.server.getLedgerEntries(key);
+      });
       if (
         !Number.isSafeInteger(latestLedger) ||
         latestLedger < 1 ||
@@ -87,9 +125,10 @@ export async function read(
       );
     }
     if (mode === "live") {
-      const client = new RegistryClient();
-      await client.checkDeployment();
-      const { ledger, record } = await client.lookup(address);
+      const { ledger, record } = await readChain(async (client) => {
+        await client.checkDeployment();
+        return client.lookup(address);
+      });
       const stamp = (s: { ledger: number; time: bigint }) => ({
         ledger: s.ledger,
         time: String(s.time),
@@ -121,7 +160,7 @@ export async function read(
     if (mode === "health") {
       const [streams, rpc] = await Promise.all([
         db.query(`${checkpoint} ORDER BY kind`),
-        new RegistryClient().server.getHealth(),
+        readChain((client) => client.server.getHealth()),
       ]);
       if (streams.length !== 2 || rpc.status !== "healthy") throw Error();
       const head = rpc.latestLedger;
