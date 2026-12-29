@@ -47,6 +47,26 @@ export async function read(
   address = "",
   vault = "",
 ) {
+  const start = Date.now();
+  const response = await respond(request, mode, address, vault);
+  if (globalThis.navigator?.userAgent === "Cloudflare-Workers") {
+    console.log(
+      JSON.stringify({
+        route: mode,
+        status: response.status,
+        durationMs: Date.now() - start,
+      }),
+    );
+  }
+  return response;
+}
+
+async function respond(
+  request: Request,
+  mode: "events" | "account" | "health" | "live" | "profile" | "vault",
+  address: string,
+  vault: string,
+) {
   const invalid = async (reason: string) =>
     (await throttle(request, "INVALID")) ?? fail(400, reason);
   try {
