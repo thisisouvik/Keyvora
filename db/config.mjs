@@ -1,13 +1,7 @@
-import { readFileSync } from "node:fs";
+import drill from "../evidence/phase4/drill.json" with { type: "json" };
 import { neon } from "@neondatabase/serverless";
 import { registry } from "@keyvora/sdk/registry";
 
-const drill = JSON.parse(
-  readFileSync(
-    new URL("../evidence/phase4/drill.json", import.meta.url),
-    "utf8",
-  ),
-);
 if (!drill.verified || drill.registry !== registry.contract)
   throw Error("Unexpected drill deployment");
 export const deployments = [
