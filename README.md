@@ -48,9 +48,11 @@ This separation lets a wallet, command-line tool or AI assistant inspect the sam
 |---|---|
 | Account verification | Check a public Stellar account, distinguish missing, pending and sealed records, inspect the full fingerprint and copy a receipt link. |
 | Enrollment | Generate a disposable profile, bind a key, replace a pending binding, activate the proof and extend storage with the CLI. Local Varial review adds encrypted backup and restore. Personal wallet signing remains disabled on the hosted site. |
+| Local dashboard | Connect a testnet wallet or inspect a public account. View XLM balance, registry events, proof status and the history index. |
+| Local recovery | Use a sealed Varial account to deposit 1 test XLM, freeze the vault and verify a claim with the encrypted backup. A second wallet can pay the claim fee. [Walkthrough and receipts](docs/engineering/manual-testing.md#phase-9e--recovery-vault) |
 | Vault rehearsal | Deploy a disposable testnet vault in your browser, deposit 1 test XLM and test three timing choices. The CLI rehearsal also tests ordinary withdrawal, changed destinations and repeat claims. |
-| Historical evidence | Browse recorded receipts and paginated Neon events with revision, timestamp, ledger, transaction and coverage indicators. The public slider is a synthetic timing example. |
-| Developer integration | Install the local ESM SDK with TypeScript declarations, call the [HTTP read API](docs/api/08-data.md) or connect the read-only MCP tools `inspect_account` and `compare_seal`. |
+| Historical evidence | Browse recorded receipts and paginated Neon events with revision, timestamp, ledger, transaction and coverage indicators. |
+| Developer integration | Install the [published SDK](https://www.npmjs.com/package/@keyvora/sdk) with TypeScript declarations, run the [vault review example](examples/vault-review/README.md), call the [HTTP read API](docs/api/08-data.md) or connect the read-only MCP tools `inspect_account`, `compare_seal` and `inspect_vault`. |
 | Operations | Check up to 20 public accounts against a cutoff, compare the hosted registry with direct RPC and monitor index lag. Run the importer separately. |
 | Accessibility | Use keyboard navigation, pause the animation, follow deep links, review narrow-screen receipts and honor reduced-motion preferences. |
 
@@ -82,6 +84,13 @@ With Docker, run `docker compose up --build --wait web` and open [localhost](htt
 
 ## Try the three outcomes
 
+For an independent SDK install, run the following in an npm project outside the checkout. The override patches the Stellar SDK dependency in the consuming project.
+
+```sh
+npm pkg set overrides.axios=1.23.0
+npm install --ignore-scripts @keyvora/sdk@0.1.0
+```
+
 Use Git, Node.js 24.19.0 and npm 11.17.0. Run from the repository root. On Windows, use `npm.cmd` if PowerShell blocks npm scripts.
 
 ```sh
@@ -89,7 +98,7 @@ npm ci
 npm run dev
 ```
 
-Open [Keyvora locally](http://localhost:3000), choose **Recovery drill** and open each receipt. The [recorded testnet run](evidence/phase4/drill.json) needs no wallet, funding, database or environment file. The slider is a synthetic timing example. It cannot pay out funds.
+Open [Keyvora locally](http://localhost:3000), choose **Recovery drill** and open each receipt. The [recorded testnet run](evidence/phase4/drill.json) needs no wallet, funding, database or environment file. Choose **Try your own freeze** to run fresh transactions on Stellar testnet.
 
 | Account | Seal ledger | Result at cutoff 6,417,679 |
 |---|---:|---|
@@ -130,7 +139,7 @@ flowchart LR
   Vault -->|read seal| Registry
   Vault -->|pay test XLM| Destination
   Viewer[Next.js viewer] -->|direct read via RPC| Registry
-  Registry -->|public events| Importer[Local importer]
+  Registry -->|public events| Importer[Scheduled Cloudflare Worker]
   Vault -->|public events| Importer
   Importer --> Neon[(Optional Neon history)]
   Viewer -->|server reader| Neon
@@ -163,6 +172,7 @@ Keyvora/
 │   ├── mcp/          Read-only tools over stdio
 │   └── monitor/      Cutoff and service health checks
 ├── packages/sdk/     Shared TypeScript client
+├── examples/         Standalone vault review application
 ├── contracts/
 │   ├── registry/     Binding and seal records
 │   └── drill/        Deposit, freeze and claim
@@ -209,11 +219,11 @@ Run the release check in a Git checkout after building. For contracts use `cargo
 
 ## Optional history and hosting
 
-[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and pushes to main run separate workflows for the web and CLI, npm SDK, MCP and monitor, Drizzle migrations, Soroban contracts, and Docker. A manual release from main reruns all six checks before deploying the Cloudflare preview. Live browser acceptance is a separate read-only workflow.
+[CI and Docker operations](docs/operations/ci-and-docker.md) covers the three image targets, environment protection and release checks. Pull requests and pushes to main or review/phase-9g run separate workflows for the web and CLI, npm SDK, MCP and monitor, Drizzle migrations, Soroban contracts, and Docker. A manual release from main reruns all six checks before deploying the Cloudflare preview. Live browser acceptance is a separate read-only workflow.
 
 Follow [Neon setup](docs/api/08-data.md#reproduce-phase-5) on an isolated database. Copy [.env.example](.env.example) to `.env.local` at the root. Configure direct `MIGRATION_DATABASE_URL` and `IMPORT_DATABASE_URL` locally for the same Neon endpoint and database as the pooled reader. Give only the pooled reader `DATABASE_URL` to `apps/web/.env.local`. Run `npm run db:migrate` to apply the Drizzle migrations, then repeat `npm run db:import` until both streams catch up. Restart the web server. Check `/api/v1/health` before relying on history.
 
-The Cloudflare Workers preview runs the Next.js app through OpenNext. It uses the optional Neon reader for indexed history and retains direct Stellar testnet reads. See the [Cloudflare build, deployment and rollback guide](docs/operations/cloudflare.md).
+The Cloudflare Workers preview runs the Next.js app through OpenNext. It reads current records directly from Stellar testnet. A separate Cloudflare Worker polls the registry and reference vault every three minutes. The website reads indexed events through the restricted Neon reader. Check [history coverage](https://keyvora-preview.souvikmandals10.workers.dev/api/v1/health) before relying on the index. See the [Cloudflare build, deployment and rollback guide](docs/operations/cloudflare.md).
 
 ## Troubleshooting
 
@@ -234,7 +244,7 @@ These proposals depend on evidence from review and pilot use. They are outside t
 |---|---|---|
 | 1. Wallet safety | Complete the installed Varial review, independent key-handling review and remediation before enabling hosted enrollment. | A reviewer can reject, restore, bind and seal with a disposable account and verify the receipt independently. |
 | 2. Reliable history | Add supervised ingestion, archive reconciliation, failure alerts and recovery procedures. | A missed interval is detected, backfilled and checked against the registry before coverage is marked complete. |
-| 3. Developer releases | Publish the versioned SDK to npm, add integration examples and evaluate MCP history and drill explanations. | An external team installs a pinned release and reproduces a policy check without our UI. |
+| 3. Developer releases | Maintain the published SDK, expand integration examples and evaluate MCP history and drill explanations. | An external team installs a pinned release and reproduces a policy check without our UI. |
 | 4. Partner integrations | Pilot a wallet plugin and independent vault integration. Evaluate a browser extension with support teams. | A partner can identify an exception and independently verify the relevant proof. |
 | 5. Managed operations | Test demand for scheduled reports, API quotas, alerts, team access and a paid rehearsal service. | A real buyer requests recurring checks and agrees to a measurable scope and price. |
 

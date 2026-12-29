@@ -1,14 +1,23 @@
 # Keyvora developer kit
 
-[API index](README.md) · Stellar testnet · SDK 0.1.0 release candidate
+[API index](README.md) · Stellar testnet · Published SDK 0.1.0
 
 Choose the SDK to embed a check, the command-line monitor for a batch, or MCP for interactive investigation. These three clients read Stellar RPC directly. The [HTTP API](08-data.md) also provides indexed history. Only a participating vault can authorize payment.
 
-## Install without a registry account
+## Install from npm
 
-Use Node 24.19.0 and npm 11.17.0. From the root run `npm ci`, `npm run pack:sdk` and `npm run test:integration`. The packager compiles ESM and type declarations and writes `.keyvora/keyvora-sdk-0.1.0.tgz`. The private workspace package stays private. The tarball is local and ignored by Git.
+Use Node 24.19.0 and npm 11.17.0. Contributors can run `npm ci`, `npm run pack:sdk` and `npm run test:integration` from the repository root. The current workspace produces the local candidate `.keyvora/keyvora-sdk-0.1.1.tgz`.
 
-In a new directory outside Keyvora install the tarball with `npm install /absolute/path/to/keyvora-sdk-0.1.0.tgz`. Create `check.mjs` with the following contents and run `node check.mjs`.
+In a new directory outside Keyvora, initialize an npm project and install the published package. The current Stellar SDK pins Axios 1.20.0. Use the tested consumer override because npm only applies overrides from the root project.
+
+```sh
+npm init -y
+npm pkg set overrides.axios=1.23.0
+npm install --ignore-scripts @keyvora/sdk@0.1.0
+npm audit --omit=dev
+```
+
+Create `check.mjs` with the following contents and run `node check.mjs`.
 
 ```js
 import { inspectAccount } from "@keyvora/sdk/inspect";
@@ -23,6 +32,21 @@ try {
 ```
 
 Expect sealed, 6417675 and before while the deployment remains live. A cutoff equal to the seal yields `at-or-after`. Missing and pending yield `no-seal`. Omitting the cutoff yields `unchecked`. Reject future ledgers, invalid account checksums and mismatched contract code. An error means unknown. Never infer eligibility from timestamps alone.
+
+## Inspect a recovery vault
+
+The [standalone vault review app](../../examples/vault-review/README.md) installs the packed SDK in its own project. Pass the original owner's public address and a single-deposit contract. The SDK checks both Wasm hashes, the native asset, operator and deposit before reporting payment status.
+
+```js
+import { inspectRecoveryVault } from "@keyvora/sdk/vault";
+const result = await inspectRecoveryVault(
+  "GB32T66PMLNQJOLQMSXRC2OKC3ESH4IY5S6SZY2IEIRW73HANMVEI6JO",
+  "CBXSZWFRXJSGSW5OCVWU6ABHZGZTDOROKDRAUJHLIYG2VBBGK4TOMFZO",
+);
+console.log(result.state, result.amountStroops, result.paidTo);
+```
+
+The [testnet payment](https://stellar.expert/explorer/testnet/tx/92d35497e6db61973dcfcbba468755ecd4e4122e56001c40a1bee0f3edb9edf6) settled 1 test XLM. The SDK reports the original deposit in stroops, including after payment. Use the vault state to distinguish paid and unpaid deposits. A failed read leaves the state unknown.
 
 ## Run the separate monitor
 
@@ -56,14 +80,14 @@ For Codex the equivalent local registration command is `codex mcp add keyvora --
 - Ask “Use inspect_account on GAMZGOW7IHNFFJQHNWVRCP6LIUAR2IRVX6S3BEGQSFH322MCIP2WDIXO and report the registry and seal ledger.”
 - Ask “Use compare_seal on the same account for ledger 6417675, then 6417679. Explain why timing differs and why neither check authorizes a payout.”
 
-Both tools take `account`. Only `compare_seal` accepts and requires an integer `cutoff`. Errors must stop an automated decision. No write, signing, arbitrary URL or credential parameter is exposed. Public addresses will reach the selected AI client and Stellar RPC. Avoid private customer lists.
+All three tools take `account`. Use `compare_seal` with an integer `cutoff` and `inspect_vault` with a `contract` address. Errors must stop an automated decision. No write, signing, arbitrary URL or credential parameter is exposed. Public addresses will reach the selected AI client and Stellar RPC. Avoid private customer lists.
 
-## First npm release
+## Future npm releases
 
 1. Sign into npm and verify ownership of the Keyvora user or organization scope. Package availability alone does not grant scope access. If using another scope, update package exports, imports, consumers and docs together and repeat the independent install.
 2. Enable account 2FA. Use `npm.cmd login --auth-type=web` in PowerShell, complete browser authentication and check `npm.cmd whoami`. An interactive release can use browser login without a manually created token.
 3. If you need a token, open npm → profile picture → Access Tokens → Generate New Token → Granular Access Token. Set a short expiry. Under Packages and scopes choose Read and write (publish and stage) only for the controlled scope or existing package. Keep organization administration disabled and Bypass 2FA unchecked. Store the token only in a secret manager. Never put it in Keyvora dotenv files, source, command arguments or chat.
-4. Run `npm run pack:sdk` and inspect `npm publish .keyvora/keyvora-sdk-0.1.0.tgz --access public --dry-run`. Review the packed files, including LICENSE and NOTICE, before publication. Run the same command without the dry-run flag only for the approved artifact and scope. Complete the npm challenge privately.
-5. Check `npm view @keyvora/sdk@0.1.0 dist.integrity` against the packed integrity, then install that exact version in an empty directory and repeat the example. Document the result and tag the tested revision. Never reuse a published version.
+4. Run `npm run pack:sdk` and inspect the new version with `npm publish .keyvora/keyvora-sdk-0.1.1.tgz --access public --dry-run`. Review LICENSE, NOTICE and the packed files. For an approved release, dispatch the npm workflow on main with the exact approved version.
+5. Compare the new version's registry integrity with the packed integrity. Install that exact version in an empty directory and repeat the example. Document the result and tag the tested revision. Never reuse a published version.
 
 See [npm login](https://docs.npmjs.com/cli/v11/commands/npm-login/), [granular tokens](https://docs.npmjs.com/creating-and-viewing-access-tokens/) and [scoped public packages](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/).

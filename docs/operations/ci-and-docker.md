@@ -4,10 +4,12 @@
 
 ## What runs
 
+The six CI workflows also run on pushes to `review/phase-9g`. SDK CI installs the published 0.1.0 package and the packed workspace candidate in separate directories. The [npm release workflow](../../.github/workflows/publish-sdk.yml) requires a manual dispatch from main with the approved version and the npm publishing environment.
+
 | Workflow | Trigger | Checks and outputs |
 |---|---|---|
 | [Web and CLI CI](../../.github/workflows/ci.yml) | Pull requests, pushes to main and preview releases | Lint, type checking, offline evidence, production build, HTTP smoke and release hygiene. |
-| [SDK and npm Package CI](../../.github/workflows/sdk-ci.yml) | Pull requests, pushes to main and preview releases | Tests, npm pack, isolated installation and a seven-day SDK artifact. |
+| [SDK and npm Package CI](../../.github/workflows/sdk-ci.yml) | Pull requests, pushes to main and preview releases | Tests, npm pack, isolated installation, dependency audit, live vault review and a seven-day SDK artifact. |
 | [MCP and Monitor Integration CI](../../.github/workflows/mcp-ci.yml) | Pull requests, pushes to main and preview releases | Read-only Stellar calls via SDK and stdio MCP, monitor exit codes and timing checks. |
 | [History Database Migration CI](../../.github/workflows/database-ci.yml) | Pull requests, pushes to main and preview releases | Fresh and legacy Drizzle migrations on an isolated PostgreSQL service. |
 | [Soroban Contracts CI](../../.github/workflows/contracts-ci.yml) | Pull requests, pushes to main and preview releases | Locked Rust tests and reproduction of the deployed Wasm hashes. |

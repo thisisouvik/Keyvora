@@ -4,6 +4,10 @@ import Image from "next/image";
 import { useState } from "react";
 import "./developers.css";
 
+const vaultOwner = "GB32T66PMLNQJOLQMSXRC2OKC3ESH4IY5S6SZY2IEIRW73HANMVEI6JO";
+const vaultContract =
+  "CBXSZWFRXJSGSW5OCVWU6ABHZGZTDOROKDRAUJHLIYG2VBBGK4TOMFZO";
+const vaultPath = `/api/v1/accounts/${vaultOwner}/vaults/${vaultContract}`;
 const clone = "git clone https://github.com/thisisouvik/Keyvora.git";
 const install = `${clone}
 cd Keyvora
@@ -151,6 +155,7 @@ export function DeveloperDocs({ address }: { address: string }) {
       <div className="dev-body">
         <aside aria-label="On this page">
           <a href="#sdk">TypeScript SDK</a>
+          <a href="#vault">Recovery vault</a>
           <a href="#http-api">HTTP API</a>
           <a href="#mcp">MCP &amp; agents</a>
           <a href="#monitor">CLI monitor</a>
@@ -159,21 +164,17 @@ export function DeveloperDocs({ address }: { address: string }) {
           <section id="sdk">
             <h2>TypeScript SDK</h2>
             <p>
-              Package the release candidate from a checkout using Node 24.19.x.
-              The public npm package is pending publication.
+              Install the published SDK from npm using Node 24.19.x.
             </p>
-            <Snippet
-              label="Terminal · Keyvora checkout"
-              code={`${install}
-npm run pack:sdk`}
-            />
             <Snippet
               label="Terminal · your application"
               code={
-                'npm install "/absolute/path/to/Keyvora/.keyvora/keyvora-sdk-0.1.0.tgz"'
+                "npm pkg set overrides.axios=1.23.0\nnpm install --ignore-scripts @keyvora/sdk@0.1.0"
               }
             />
             <p>
+              Run these commands in a project with a package.json. The Axios
+              override applies the tested patch to the Stellar SDK dependency.
               Save the example as <code>check.mjs</code> and run{" "}
               <code>node check.mjs</code>.
             </p>
@@ -195,6 +196,40 @@ try {
               deployment is available on testnet. Timing is one input to a
               vault’s decision.
             </p>
+          </section>
+          <section id="vault">
+            <h2>Inspect a recovery vault</h2>
+            <p>
+              Use the original owner address and the vault contract. The SDK
+              checks the testnet deployment, native asset, operator and single
+              deposit before returning its status.
+            </p>
+            <Snippet
+              label="JavaScript · vault.mjs"
+              code={`import { inspectRecoveryVault } from "@keyvora/sdk/vault";
+
+const vault = await inspectRecoveryVault(
+  "${vaultOwner}",
+  "${vaultContract}",
+);
+console.log(vault.state, vault.amountStroops, vault.paidTo);`}
+            />
+            <p>
+              This paid vault held 1 test XLM. Its seal preceded the cutoff.
+              Only the vault can approve a claim.
+            </p>
+            <a
+              className="link"
+              href={vaultPath}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open live vault response ↗
+            </a>
+            <Snippet
+              label="Standalone example · copied examples/vault-review folder"
+              code={`node review.mjs ${vaultOwner} ${vaultContract}`}
+            />
           </section>
           <section id="http-api">
             <h2>HTTP API</h2>
@@ -222,6 +257,23 @@ try {
                 returned <code>nextCursor</code>.
               </dd>
               <dt>
+                <code>GET /api/v1/accounts/&#123;address&#125;/profile</code>
+              </dt>
+              <dd>
+                Testnet XLM balance in stroops, active signers and last account
+                update.
+              </dd>
+              <dt>
+                <code>
+                  GET
+                  /api/v1/accounts/&#123;address&#125;/vaults/&#123;contract&#125;
+                </code>
+              </dt>
+              <dd>
+                Direct vault state. A mismatch returns 422. Unavailable
+                verification returns 503.
+              </dd>
+              <dt>
                 <code>GET /api/v1/health</code>
               </dt>
               <dd>Indexer status and ledger coverage.</dd>
@@ -235,7 +287,8 @@ try {
             <h2>MCP &amp; coding agents</h2>
             <p>
               Connect the local stdio server to inspect a public account or
-              compare a seal ledger. Setup requires a Keyvora checkout and Node.
+              compare a seal ledger or inspect a recovery vault. Setup requires
+              a Keyvora checkout and Node.
             </p>
             <AgentLinks />
           </section>
@@ -324,14 +377,16 @@ export function AgentGuide({ address }: { address: string }) {
           <section id="verify-mcp">
             <h2>Verify the connection</h2>
             <p>
-              Check that the client lists <code>inspect_account</code> and{" "}
-              <code>compare_seal</code>, then try this prompt.
+              Check that the client lists <code>inspect_account</code>,{" "}
+              <code>compare_seal</code> and <code>inspect_vault</code>, then try
+              this prompt.
             </p>
             <Snippet
               label="Agent prompt"
               code={`Use Keyvora's inspect_account tool for ${address}.
 Report the seal status and ledger. Then use compare_seal with cutoff 6417679.
-If Stellar RPC is unavailable, report the result as unknown.`}
+Use inspect_vault with account ${vaultOwner} and contract ${vaultContract}.
+Report the vault state and recipient. If RPC is unavailable, report unknown.`}
             />
             <p>
               These tools read public testnet data. Use disposable public

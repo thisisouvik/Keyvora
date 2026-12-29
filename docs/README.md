@@ -7,6 +7,8 @@ Start with the [project overview](../README.md), [live drill](https://keyvora-pr
 | Understand the problem | [Product scope](product/README.md), [research](research/README.md), [user journey](design/05-experience.md) |
 | Verify the contracts | [Architecture](architecture/README.md), [contract rules](architecture/07-contracts.md), [testnet proof](../evidence/phase4/README.md), [security](security/README.md) |
 | Build an integration | [Quickstart](api/quickstart.md), [SDK and MCP](api/developer-kit.md), [coding agents](api/coding-agents.md), [API and data](api/08-data.md) |
-| Reproduce the checks | [Engineering](engineering/README.md), [release results](engineering/release-review.md), [wallet review](engineering/browser-enrollment.md) |
+| Reproduce the checks | [Engineering](engineering/README.md), [Phase 9F checks](engineering/phase-9f.md), [wallet review](engineering/browser-enrollment.md) |
+| Record a demo | [Two-minute owner walkthrough](engineering/keyvora-demo-script.md) |
+| Verify the published SDK | [Phase 9G release review](engineering/phase-9g.md) |
 | Run the service | [Operations](operations/README.md), [Docker and CI](operations/ci-and-docker.md), [Cloudflare](operations/cloudflare.md) |
 | Explore the design | [Decisions](decisions/README.md), [learning resources](learning/README.md) |
