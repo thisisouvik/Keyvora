@@ -27,6 +27,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: node scripts/limits.mjs
       - run: node scripts/verify-phase2.mjs
       - run: node scripts/verify-drill.mjs
       - run: npm run build

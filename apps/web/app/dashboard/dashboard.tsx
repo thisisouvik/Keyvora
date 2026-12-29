@@ -1,6 +1,8 @@
 ﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
+import { vaultOwner } from "../recovery/example";
+import { retryNotice } from "../retry";
 import { Brand } from "../sections";
 import WalletControl from "../wallet-control";
 import { Balance, NetworkStatus } from "./account";
@@ -69,6 +71,10 @@ function Registry({
       if (response.status === 400) {
         if (controller.signal.aborted) return;
         setError("Invalid Stellar address. Check the account checksum.");
+        return;
+      }
+      if (response.status === 429) {
+        if (!controller.signal.aborted) setError(retryNotice(response));
         return;
       }
       if (!response.ok) throw Error();
@@ -157,8 +163,13 @@ function Registry({
                   →
                 </a>
               ) : seal ? (
-                <a className="link" href="/recovery">
-                  Open recovery vault →→
+                <a
+                  className="link"
+                  href={
+                    address === vaultOwner ? "/recovery#example" : "/recovery"
+                  }
+                >
+                  Open recovery vault →
                 </a>
               ) : (
                 <p>
@@ -198,7 +209,7 @@ function Registry({
             <CopyValue label="Copy commitment" value={record.commitment} />
             {seal && walletName === "Varial" && local && (
               <a className="link" href="/recovery">
-                Open recovery vault →→
+                Open recovery vault →
               </a>
             )}
           </>
@@ -257,6 +268,8 @@ export default function Dashboard({ contract }: { contract: string }) {
   }
 
   useEffect(() => {
+    if (!wallet?.address && location.hash === "#example")
+      setPublicAddress(vaultOwner);
     if (wallet?.address) {
       setPublicAddress("");
       setView("Overview");

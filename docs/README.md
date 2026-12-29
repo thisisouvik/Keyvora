@@ -10,5 +10,6 @@ Start with the [project overview](../README.md), [live drill](https://keyvora-pr
 | Reproduce the checks | [Engineering](engineering/README.md), [Phase 9F checks](engineering/phase-9f.md), [wallet review](engineering/browser-enrollment.md) |
 | Record a demo | [Two-minute owner walkthrough](engineering/keyvora-demo-script.md) |
 | Verify the published SDK | [Phase 9G release review](engineering/phase-9g.md) |
-| Run the service | [Operations](operations/README.md), [Docker and CI](operations/ci-and-docker.md), [Cloudflare](operations/cloudflare.md) |
+| Inspect a payout | [Phase 9H judge walkthrough](engineering/phase-9h.md) |
+| Run the service | [Operations](operations/README.md), [Docker and CI](operations/ci-and-docker.md), [Cloudflare](operations/cloudflare.md), [Reliability review](operations/reliability-review.md) |
 | Explore the design | [Decisions](decisions/README.md), [learning resources](learning/README.md) |

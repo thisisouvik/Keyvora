@@ -6,7 +6,7 @@ const request = (path) =>
   fetch(new URL(path, base), { signal: AbortSignal.timeout(20000) });
 
 const pages = [
-  ["/", "Prove your key"],
+  ["/", "Recover a deposit"],
   ["/how-it-works", "How it works"],
   ["/recovery-drill", "Three accounts"],
   ["/developers", "Developer docs"],

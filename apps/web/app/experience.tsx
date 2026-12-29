@@ -4,6 +4,7 @@ import drill from "../../../evidence/phase4/drill.json";
 import { Brand, Navigation, Hero, How, Resources } from "./sections";
 import { pages, type Section } from "./pages";
 import Scene from "./scene";
+import { retryNotice } from "./retry";
 import { Copy } from "./copy";
 import { Events } from "./events";
 import { LiveDrill } from "./live-drill";
@@ -163,7 +164,7 @@ function Lookup({
             return;
           }
           if (response.status === 429) {
-            setError("Too many checks. Retry in a minute.");
+            setError(retryNotice(response));
             return;
           }
           if (!response.ok) continue;
@@ -419,6 +420,16 @@ export default function Experience({
               qualified. The vault paid 1 test XLM and rejected the other two
               claims in simulation.
             </p>
+            {section === "recovery-drill" && (
+              <div className="drill-actions">
+                <a className="primary" href="#live">
+                  Run a live drill ↓
+                </a>
+                <a className="link" href="/recovery#example">
+                  Verify a paid vault ↗
+                </a>
+              </div>
+            )}
             <div className="scale" aria-hidden="true">
               <span>Early · {num(drill.seals.early)}</span>
               <span>Cutoff · {num(drill.cutoff)}</span>

@@ -1,4 +1,5 @@
 "use client";
+import { retryNotice } from "./retry";
 import { useEffect, useState } from "react";
 
 type Entry = {
@@ -31,14 +32,14 @@ export function Events({
 }) {
   const [page, setPage] = useState<Page | null>(null);
   const [cursors, setCursors] = useState([""]);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const [attempt, retry] = useState(0);
   const cursor = cursors[cursors.length - 1];
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       setPage(null);
-      setFailed(false);
+      setFailed("");
       try {
         const query = new URLSearchParams({ limit: "3" });
         if (cursor) query.set("cursor", cursor);
@@ -52,6 +53,10 @@ export function Events({
             cache: "no-store",
           },
         );
+        if (response.status === 429) {
+          if (!controller.signal.aborted) setFailed(retryNotice(response));
+          return;
+        }
         if (!response.ok) throw Error();
         const result = await response.json();
         if (
@@ -72,7 +77,8 @@ export function Events({
           throw Error();
         if (!controller.signal.aborted) setPage(result);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted)
+          setFailed("Indexed events unavailable.");
       }
     }
     load();
@@ -86,7 +92,7 @@ export function Events({
       </h3>
       <output aria-live="polite">
         {failed
-          ? "Indexed events unavailable."
+          ? failed
           : page
             ? `${dashboard ? "Neon index" : "Indexed history"} · Page ${cursors.length} · ${page.events.length} events`
             : "Loading indexed events…"}

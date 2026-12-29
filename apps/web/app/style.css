@@ -4,16 +4,46 @@
   padding: clamp(18px, 4vw, 48px);
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: linear-gradient(135deg,#231f12,var(--ink));
+  background: linear-gradient(135deg, #231f12, var(--ink));
   overflow-wrap: anywhere;
 }
-.live-run h2 { font-size: clamp(26px,4vw,50px); margin-top: 12px; }
-.live-run fieldset { border: 0; min-width: 0; padding: 0; }
-.live-run label { display: inline-flex; align-items:center; gap:8px; margin:10px; cursor:pointer; }
-.live-run input { accent-color:var(--accent); width:18px; height:18px; }
-.live-run ol { max-width: 600px; margin: 20px auto; text-align:left; padding-left:20px; line-height:1.7; font-size:14px; }
-.live-run li a { text-decoration:underline; color:var(--accent); }
-.live-run button { white-space:normal; max-width:100%; }
+.live-run h2 {
+  font-size: clamp(26px, 4vw, 50px);
+  margin-top: 12px;
+}
+.live-run fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.live-run label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px;
+  cursor: pointer;
+}
+.live-run input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+.live-run ol {
+  max-width: 600px;
+  margin: 20px auto;
+  text-align: left;
+  padding-left: 20px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.live-run li a {
+  text-decoration: underline;
+  color: var(--accent);
+}
+.live-run button {
+  white-space: normal;
+  max-width: 100%;
+}
 * {
   box-sizing: border-box;
 }
@@ -408,6 +438,36 @@ h1 em {
   font-size: clamp(16px, 1.35vw, 21px);
   line-height: 1.43;
 }
+.hero-actions,
+.drill-actions,
+.intro {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.hero-actions,
+.drill-actions {
+  margin-top: 24px;
+}
+.hero-actions .link,
+.drill-actions .link,
+.intro .link {
+  min-height: 44px;
+  font-size: 15px;
+}
+.hero-actions .primary,
+.drill-actions .primary {
+  min-height: 48px;
+  padding: 12px 22px;
+}
+.first h1 {
+  font-size: clamp(40px, min(5.9vw, 9svh), 104px);
+}
+.first .panorama {
+  height: clamp(290px, 43svh, 48vw);
+}
 .search {
   max-width: 510px;
   gap: 12px;
@@ -457,7 +517,7 @@ output[data-live="true"] {
   gap: 7px;
   min-height: 44px;
   border-radius: 99px;
-  font: 500 14px/1.2 var(--sans);
+  font: 500 14px / 1.2 var(--sans);
   letter-spacing: -0.015em;
   color: var(--muted);
   padding-inline: 8px;
@@ -769,7 +829,13 @@ footer .brand {
   text-align: center;
   margin: 4cqw 0;
   background:
-    linear-gradient(175deg, var(--paper) 7%, #ffe379aa 33%, #ffda3210 65%, #231f1255),
+    linear-gradient(
+      175deg,
+      var(--paper) 7%,
+      #ffe379aa 33%,
+      #ffda3210 65%,
+      #231f1255
+    ),
     url("/dawn.webp") center 53% / cover;
   background-clip: text;
   color: transparent;
@@ -914,6 +980,21 @@ footer .brand {
   }
   .hero-copy {
     margin-top: -1.2svh;
+  }
+  .first .panorama {
+    height: max(33svh, 225px);
+    min-height: 0;
+  }
+  .stage .pause {
+    top: calc(max(33svh, 225px) - 54px);
+  }
+  .first h1 {
+    font-size: clamp(36px, 10.5vw, 62px);
+  }
+  .hero-actions,
+  .intro {
+    gap: 4px 16px;
+    margin-top: 12px;
   }
   h1 {
     font-size: clamp(42px, 11vw, 64px);

@@ -47,7 +47,11 @@ export function Navigation({ section }: { section?: Section }) {
     <header className="site-header">
       <Brand />
       <WalletControl onOpen={() => toggle(false)} />
-      <a href="/enroll" className="check enroll-link">
+      <a
+        href="/enroll"
+        className="check enroll-link"
+        title="Signing is available locally only"
+      >
         <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="16" cy="8" r="5.5" />
           <path d="m12 12-9 9m2-2 2 2m1-5 2 2" />
@@ -96,12 +100,22 @@ export function Hero() {
           <i /> Stellar testnet
         </span>
         <h1 id="headline">
-          Prove your key. <em>Before it’s too late.</em>
+          Recover a deposit. <em>After a freeze.</em>
         </h1>
         <p>
-          Check when a Stellar account proved control of a post-quantum key
-          <br className="wide" /> and see how that proof affects recovery.
+          Seal a backup key before a vault freezes withdrawals. Then prove
+          control
+          <br className="wide" /> of that key to claim your deposit on Stellar
+          testnet.
         </p>
+        <div className="hero-actions">
+          <NextLink className="primary" href="/recovery-drill">
+            Try the recovery drill <span>→</span>
+          </NextLink>
+          <NextLink className="link" href="/recovery#example">
+            Verify a payout ↗
+          </NextLink>
+        </div>
         <form
           className="search"
           onSubmit={(event) => {
@@ -150,11 +164,14 @@ export function Hero() {
             type="button"
             onClick={() => document.getElementById("how")?.scrollIntoView()}
           >
-            Explore the drill
+            How it works
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </button>
+          <NextLink className="link" href="/developers">
+            Developer docs ↗
+          </NextLink>
         </div>
       </div>
     </section>

@@ -14,7 +14,7 @@ export default function Page() {
       </header>
       <main className="enroll">
         <div>
-          <small>Stellar testnet · Local preview</small>
+          <small>Stellar testnet · Local signing only</small>
           <h1>
             Manage your <em>key.</em>
           </h1>

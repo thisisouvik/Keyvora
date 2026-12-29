@@ -35,5 +35,31 @@
   white-space: normal;
 }
 .recovery .link {
-  min-height: 36px;
+  min-height: 44px;
+}
+.recovery .enroll-card dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+}
+.recovery .enroll-card dd {
+  margin: 0;
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.recovery .enroll-card summary {
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .recovery #example {
+    grid-row: 1;
+  }
+  .recovery:has(#example) {
+    padding-top: 88px;
+  }
+}
+.recovery #example .link {
+  margin-block: 4px;
 }

@@ -9,6 +9,7 @@ Run checks appropriate to the changed surface. Record the revision, deployment, 
 - [Phase 8 results and release gates](release-review.md)
 - [Phase 9F integration and release checks](phase-9f.md)
 - [Phase 9G published SDK and release review](phase-9g.md)
+- [Phase 9H judge walkthrough and Worker verification](phase-9h.md)
 - [Two-minute owner demo script](keyvora-demo-script.md)
 
 - [Web review and screenshot guide](web-review.md)
