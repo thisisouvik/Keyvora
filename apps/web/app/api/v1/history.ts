@@ -93,7 +93,12 @@ async function respond(
     for (const key of params.keys()) {
       if (
         (mode !== "events" && mode !== "vaults") ||
-        !["limit", "cursor"].includes(key) ||
+        (!["limit", "cursor"].includes(key) &&
+          !(
+            mode === "vaults" &&
+            key === "activity" &&
+            params.get(key) === "1"
+          )) ||
         params.getAll(key).length !== 1
       )
         return await invalid("invalid_query");
@@ -123,6 +128,7 @@ async function respond(
           address,
           cursor,
           Number(limit),
+          params.has("activity"),
         ),
         { headers },
       );

@@ -1,4 +1,12 @@
 const key = (owner: string) => "keyvora:observed:testnet:" + owner;
+export function forget(owner: string) {
+  try {
+    localStorage.removeItem(key(owner));
+    return true;
+  } catch {
+    return false;
+  }
+}
 export function remembered(owner: string): string[] {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(key(owner)) ?? "[]");

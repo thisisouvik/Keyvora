@@ -9,6 +9,7 @@ import { Balance, NetworkStatus } from "./account";
 import { Copy as CopyValue } from "../copy";
 import { Events } from "../events";
 import { Vaults } from "./vaults";
+import { forget } from "../recovery/saved";
 import type { WalletState } from "../wallet-control";
 
 type Stamp = { ledger: number; time: string };
@@ -36,7 +37,13 @@ function Ledger({ label, stamp }: { label: string; stamp: Stamp }) {
   );
 }
 
-type View = "Overview" | "Key details" | "Activity" | "Network status";
+type View =
+  | "Overview"
+  | "Key details"
+  | "Activity"
+  | "Network status"
+  | "Vaults"
+  | "Settings";
 
 function Registry({
   view,
@@ -59,8 +66,33 @@ function Registry({
     );
   }, []);
   const [live, setLive] = useState<Live>();
+  const [checked, setChecked] = useState<{ at: string; ledger: number }>();
+  const [notice, say] = useState("");
   const [error, setError] = useState("");
   const [attempt, refresh] = useState(0);
+  useEffect(() => {
+    function resume(event: PageTransitionEvent | StorageEvent) {
+      if (
+        event instanceof StorageEvent
+          ? (event.key === "keyvora:observed:testnet:" + address &&
+              !!event.newValue) ||
+            (event.newValue === null &&
+              (event.key === "keyvora:testnet:" + address ||
+                event.key === "keyvora:recovery:testnet:" + address))
+          : event.persisted
+      ) {
+        setLive(undefined);
+        setError("");
+        refresh((n) => n + 1);
+      }
+    }
+    window.addEventListener("pageshow", resume);
+    window.addEventListener("storage", resume);
+    return () => {
+      window.removeEventListener("pageshow", resume);
+      window.removeEventListener("storage", resume);
+    };
+  }, [address]);
   useEffect(() => {
     const controller = new AbortController();
     async function read() {
@@ -91,7 +123,10 @@ function Registry({
         data.record === undefined
       )
         throw Error();
-      if (!controller.signal.aborted) setLive(data);
+      if (!controller.signal.aborted) {
+        setLive(data);
+        setChecked({ at: new Date().toUTCString(), ledger: data.ledger });
+      }
     }
     read().catch(() => {
       if (!controller.signal.aborted)
@@ -136,6 +171,14 @@ function Registry({
               {status}
             </h2>
             {live && <p>Live testnet · Ledger {number(live.ledger)}</p>}
+            {checked && (
+              <p>
+                Last successful registry check
+                <br />
+                {checked.at}
+                {!live && " · Ledger " + number(checked.ledger)}
+              </p>
+            )}
             {error && <p className="warn">{error}</p>}
           </div>
         </section>
@@ -155,8 +198,8 @@ function Registry({
             <>
               {seal ? (
                 <p>
-                  Your proof is sealed. Open a recovery vault or check your
-                  backup.
+                  Key sealed. Backup access is unknown until you restore the
+                  file and compare its fingerprint.
                 </p>
               ) : record ? (
                 <p>Restore your encrypted backup to seal this binding.</p>
@@ -197,10 +240,52 @@ function Registry({
           )}
         </section>
       </div>
-      {!example && seal && view === "Overview" && (
-        <Vaults key={attempt} owner={address} />
+      {view === "Settings" && !example && (
+        <section className="dash-card vault-list">
+          <h2>Saved vault addresses</h2>
+          <p>
+            This browser remembers up to five manually checked addresses for
+            this account. Clearing them leaves your backup, wallet and on-chain
+            deposits intact. Indexed vaults will still appear.
+          </p>
+          <button
+            type="button"
+            className="link"
+            onClick={() =>
+              say(
+                forget(address)
+                  ? "Saved addresses cleared."
+                  : "Browser storage unavailable.",
+              )
+            }
+          >
+            Clear saved addresses
+          </button>
+          <p role="status">{notice}</p>
+        </section>
       )}
-      <section className="dash-card proof" hidden={view === "Activity"}>
+      {!example && view === "Vaults" && !seal && (
+        <p className="dash-card vault-list">
+          {live
+            ? "A sealed key is required for vault discovery."
+            : "Waiting for a successful registry check."}
+        </p>
+      )}
+      {!example &&
+        seal &&
+        (view === "Overview" || view === "Vaults" || view === "Activity") && (
+          <Vaults
+            key={attempt}
+            owner={address}
+            seal={seal.ledger}
+            activity={view === "Activity"}
+            manage={local && walletName === "Varial"}
+          />
+        )}
+      <section
+        className="dash-card proof"
+        hidden={view !== "Overview" && view !== "Key details"}
+      >
         <h2>Key details</h2>
         {live && (
           <div className="proof-steps">
@@ -210,6 +295,7 @@ function Registry({
             <span data-done={!!seal}>
               {seal ? "Proof sealed" : "Seal required"}
             </span>
+            {record && <span>Backup access unknown</span>}
           </div>
         )}
         {record ? (
@@ -220,7 +306,7 @@ function Registry({
               <Ledger label="Bound" stamp={record.details.bound} />
               {seal && <Ledger label="Sealed" stamp={seal} />}
             </dl>
-            <small>ML-DSA-65 commitment</small>
+            <small>Backup fingerprint · ML-DSA-65 commitment</small>
             <code>{record.commitment}</code>
             <CopyValue label="Copy commitment" value={record.commitment} />
             {!example && seal && walletName === "Varial" && local && (
@@ -237,7 +323,10 @@ function Registry({
           </p>
         )}
       </section>
-      <div className="dash-card activity" hidden={view === "Key details"}>
+      <div
+        className="dash-card activity"
+        hidden={view !== "Overview" && view !== "Activity"}
+      >
         <Events
           key={attempt}
           dashboard
@@ -271,8 +360,10 @@ export default function Dashboard({ contract }: { contract: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const views: View[] = [
     "Overview",
+    "Vaults",
     "Key details",
     "Activity",
+    "Settings",
     "Network status",
   ];
   const current = !address && view !== "Network status" ? "Overview" : view;
@@ -346,7 +437,10 @@ export default function Dashboard({ contract }: { contract: string }) {
                 type="button"
                 aria-current={current === item ? "page" : undefined}
                 disabled={
-                  !address && (item === "Key details" || item === "Activity")
+                  (!address &&
+                    item !== "Network status" &&
+                    item !== "Overview") ||
+                  (example && (item === "Vaults" || item === "Settings"))
                 }
                 onClick={() => navigate(item)}
               >

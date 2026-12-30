@@ -61,6 +61,8 @@ An empty deployment has no deposit event. A confirmed local deployment or a manu
 
 The Phase 9H Worker uses separate per-client budgets for regular reads, vaults, health and invalid inputs. A 429 response includes `Retry-After` in seconds. Respect the delay before sending another request. The [reliability review](../operations/reliability-review.md) covers local fallback behavior and deployment checks.
 
+In the 9J-E dashboard build, append `?activity=1` to the account vaults endpoint to request transaction times. Times are Unix seconds from successful RPC receipts matching the event ledger. A null time means a receipt was unavailable. The index checkpoint time (`importedAt`) is separate from transaction times and the browser's last successful registry check. Vault totals include only verified positions on the displayed page and deduplicated manual addresses. A paid position without a verified settlement method belongs to neither the withdrawn nor the recovered total.
+
 Store no private keys, backup material, wallet sessions, identity documents, IP analytics or raw signed requests. Hashes and public account histories are linkable. Explain this before enrollment. Keep only the public fields required for verification. Use a short-lived test database and review retention after judging.
 
 ## Reproduce Phase 5

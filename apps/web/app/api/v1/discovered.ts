@@ -36,8 +36,20 @@ export async function discover(
   owner: string,
   cursor: string | null,
   limit: number,
+  activity = false,
 ) {
   const client = new DiscoveryClient(source.server);
+  let importedAt: Date | null = null;
+  async function timestamp(tx: string, ledger: number) {
+    try {
+      const result = await client.server.getTransaction(tx);
+      if (result.status === "SUCCESS" && result.ledger === ledger)
+        return result.createdAt;
+    } catch {
+      // The transaction may have expired from RPC retention.
+    }
+    return null;
+  }
   const [, health] = await Promise.all([
     client.checkDeployment(),
     client.server.getHealth(),
@@ -67,6 +79,7 @@ export async function discover(
     from = checkpoint.first_ledger;
     through = checkpoint.through_ledger;
     gap = checkpoint.gap;
+    importedAt = checkpoint.imported_at;
     if (!from || !through || head < checkpoint.head || through > head)
       throw Error("Unknown coverage");
     rows = page as Deposit[];
@@ -127,11 +140,18 @@ export async function discover(
         : vault.cutoff
           ? "frozen"
           : "deposited";
+      const times = activity
+        ? await Promise.all([
+            timestamp(row.tx, row.ledger),
+            ...actions.map((a) => timestamp(a.tx, a.ledger)),
+          ])
+        : [];
       return {
         contract: row.contract,
         deposit: row.tx,
         ledger: row.ledger,
-        actions,
+        time: times[0],
+        actions: actions.map((a, i) => ({ ...a, time: times[i + 1] })),
         state,
         amountStroops: String(vaultAmount),
         remainingStroops: vault.paidTo ? "0" : String(vaultAmount),
@@ -144,6 +164,7 @@ export async function discover(
     network: "testnet",
     owner,
     source: indexed ? "index" : "recent",
+    importedAt,
     from,
     through,
     head,

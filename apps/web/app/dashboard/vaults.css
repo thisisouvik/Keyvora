@@ -56,3 +56,62 @@
 .vault-list p:not(:empty) {
   margin-top: 12px;
 }
+.position-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--dash-edge);
+  border: 1px solid var(--dash-edge);
+  margin-top: 16px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.position-totals div {
+  background: var(--dash-field);
+  padding: 16px;
+}
+.position-totals strong {
+  display: block;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.position-totals small {
+  text-transform: capitalize;
+}
+.proof-steps {
+  flex-wrap: wrap;
+}
+.position-totals div:first-child strong {
+  color: var(--accent);
+}
+.position-totals span,
+.vault-events span {
+  font-size: 14px;
+  font-weight: 400;
+}
+.vault-events {
+  list-style: none;
+  padding: 0;
+}
+.vault-events li {
+  border-top: 1px solid var(--dash-edge);
+  padding-block: 10px;
+}
+.vault-events span {
+  display: block;
+}
+@media (max-width: 640px) {
+  .position-totals {
+    grid-template-columns: 1fr;
+  }
+  .position-totals div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+  }
+  .position-totals strong {
+    font-size: 20px;
+  }
+}
