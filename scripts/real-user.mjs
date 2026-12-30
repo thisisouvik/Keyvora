@@ -116,9 +116,12 @@ for (const engine of [chromium, firefox]) {
       gold,
     );
     if (chrome) {
-      await get(".pause").click();
+      await page.getByRole("button", { name: "Pause animation" }).click();
+      await page.getByRole("button", { name: "Play animation" }).waitFor();
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("motion")), "off");
       await page.reload();
       await page.getByRole("button", { name: "Play animation" }).click();
+      await page.getByRole("button", { name: "Pause animation" }).waitFor();
     } else assert.equal(await get(".pause").isVisible(), false);
     const search = get(".search input");
     await search.fill("bad");

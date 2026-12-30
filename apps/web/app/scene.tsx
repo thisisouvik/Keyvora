@@ -24,14 +24,17 @@ function glow(color: string) {
 
 export default function Scene({ covered }: { covered: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState<boolean | null>(null);
   const time = useRef(0);
   useEffect(() => {
     try {
       setPaused(sessionStorage.getItem("motion") === "off");
-    } catch {}
+    } catch {
+      setPaused(false);
+    }
   }, []);
   useEffect(() => {
+    if (paused === null) return;
     const el = canvas.current;
     if (!el) return;
     const stage = el.parentElement;
@@ -299,6 +302,7 @@ export default function Scene({ covered }: { covered: boolean }) {
       <button
         type="button"
         className="pause"
+        disabled={paused === null}
         aria-label={paused ? "Play animation" : "Pause animation"}
         onClick={() => {
           setPaused(!paused);
