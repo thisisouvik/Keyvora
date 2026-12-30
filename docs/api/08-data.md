@@ -36,10 +36,26 @@ RPC retention varies. If the checkpoint predates available history, record a gap
 | GET /api/v1/accounts/{address}/live | Validate the classic address and pinned testnet network and Wasm, then simulate a read directly against the registry. Return ledger and record or null. | A successful null read confirms absence. RPC failure returns 503. No database or wallet required. |
 | GET /api/v1/accounts/{address}/profile | Read the classic account through pinned Stellar testnet RPC. Return the ledger and account with the exact XLM balance in stroops, active signer count and last modified ledger when available. | A missing account returns null. An invalid address returns 400. Failed network checks or unavailable RPC return 503. |
 | GET /api/v1/accounts/{address}/vaults/{contract} | Direct testnet check of the owner-operated single-deposit recovery vault. Includes seal, cutoff, amount in stroops, state and recipient. | Invalid identifiers or query parameters return 400. Mismatched vault or owner returns 422. Unavailable state returns 503. |
+| GET /api/v1/accounts/{address}/vaults | Verified testnet deposits for one owner. Optional `limit` from 1 to 3 (default 2) and opaque `cursor`. Follow `nextCursor` until null. | Invalid requests return 400. Unavailable checks return 503. The vault read budget also applies to this route. |
 | GET /api/v1/accounts/{address}/events | Ordered events, next cursor, gap indicator | Reject invalid cursors. Default 20 and maximum 50 rows. |
 | GET /api/v1/health | Network label, indexed-through ledger, RPC head, last successful import and degraded state | Never return credentials, raw traces or provider internals |
 
 Validate address checksum and account type. Pin the deployment server-side. Reject invalid requests with 400, throttle with 429 and mark dependency failures with 503. Use parameterized queries, bounded responses and separate reader and importer roles. No public write endpoint, arbitrary RPC proxy or server-side signing route.
+
+## Personal vault discovery
+
+The dashboard looks for position 1 on owner-operated testnet vaults after checking the owner's seal. By default it scans up to the last 5,000 ledgers. The range moves between requests. A full 100-event page narrows the interval to avoid silently truncating events. Check the actual inclusive `from` and `through` bounds, current `head`, `source`, `gap` and `stale` on every page. A result may be empty when an address has older deposits. A full single ledger fails closed.
+
+The [scanner](../../db/discovery.ts) selects deposit and payment events for position 1 plus freezes. The contract's pinned Wasm, registry, asset, operator, position, owner, amount and nonce must agree. Each list request rechecks current state directly. A successful paid event can represent an ordinary withdrawal or a recovery. Only a matching direct contract call distinguishes those outcomes. An unrecognized operation leaves the settlement method unknown. The remaining amount refers only to the supported deposit. No discovery result authorizes a claim.
+
+An empty deployment has no deposit event. A confirmed local deployment or a manually verified contract can be remembered in the current browser. Up to five public addresses per owner are retained and checked again on the first page. Clearing site data removes these hints. Never store a backup or secret here. A different browser needs an address until a deposit is observed.
+
+### Optional indexed history
+
+1. Rehearse [the additive Drizzle migration](../../db/drizzle/0001_vault_discovery.sql) on a separate database using the existing role setup. The reader can only select. The importer inserts activity and updates a separate checkpoint. The fresh and legacy migration checks run twice each.
+2. After the target database is approved and migrated, enable `VAULT_DISCOVERY=enabled` on the importer first. Each run handles one bounded interval. The initial interval starts no earlier than 5,000 ledgers before the head. Subsequent runs resume from the committed checkpoint. Verify the [importer](../../db/index-vaults.mjs) is advancing and compare at least one owner against direct RPC before enabling the same server-only setting on the website. Leave the setting unset for recent RPC discovery.
+3. The scan marks a gap if retained history starts beyond its next ledger. History over 60 ledgers behind is stale. Retry transient failures without advancing the checkpoint. For an expired interval, rebuild separately from verified archived events if available and reconcile event IDs and transaction hashes before switching readers. Without an archive, preserve the gap and check older vaults by address. A testnet reset or failed deployment pin requires stopping ingestion, retaining the old dataset separately and validating fresh pins before a new baseline. Never reset or overwrite a live checkpoint to hide a gap.
+4. To revert to recent reads, disable the web setting first, then disable the importer setting. Preserve both new tables. No database changes are needed for this fallback.
 
 ## Privacy and cost
 

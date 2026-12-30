@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 import { registry, RegistryClient, hex } from "@keyvora/sdk/registry";
 import { Keypair, StrKey, xdr, rpc } from "@stellar/stellar-sdk";
 import { throttle } from "./limits.ts";
+import { discover } from "./discovered.ts";
 import { inspectRecoveryVault, RecoveryNotice } from "@keyvora/sdk/vault";
 
 const contract = registry.contract;
@@ -43,7 +44,14 @@ async function readChain<T>(query: (client: RegistryClient) => Promise<T>) {
 
 export async function read(
   request: Request,
-  mode: "events" | "account" | "health" | "live" | "profile" | "vault",
+  mode:
+    | "events"
+    | "account"
+    | "health"
+    | "live"
+    | "profile"
+    | "vault"
+    | "vaults",
   address = "",
   vault = "",
 ) {
@@ -63,7 +71,14 @@ export async function read(
 
 async function respond(
   request: Request,
-  mode: "events" | "account" | "health" | "live" | "profile" | "vault",
+  mode:
+    | "events"
+    | "account"
+    | "health"
+    | "live"
+    | "profile"
+    | "vault"
+    | "vaults",
   address: string,
   vault: string,
 ) {
@@ -71,19 +86,22 @@ async function respond(
     (await throttle(request, "INVALID")) ?? fail(400, reason);
   try {
     const params = new URL(request.url).searchParams;
-    const limit = params.get("limit") ?? "20";
+    const limit = params.get("limit") ?? (mode === "vaults" ? "2" : "20");
     const cursor = params.get("cursor");
     if (mode !== "health" && !StrKey.isValidEd25519PublicKey(address))
       return await invalid("invalid_address");
     for (const key of params.keys()) {
       if (
-        mode !== "events" ||
+        (mode !== "events" && mode !== "vaults") ||
         !["limit", "cursor"].includes(key) ||
         params.getAll(key).length !== 1
       )
         return await invalid("invalid_query");
     }
-    if (!/^([1-9]|[1-4][0-9]|50)$/.test(limit))
+    if (
+      !/^([1-9]|[1-4][0-9]|50)$/.test(limit) ||
+      (mode === "vaults" && Number(limit) > 3)
+    )
       return await invalid("invalid_limit");
     if (cursor !== null && !/^[0-9]{19}-[0-9]{10}$/.test(cursor))
       return await invalid("invalid_cursor");
@@ -91,9 +109,23 @@ async function respond(
       return await invalid("invalid_contract");
     const limited = await throttle(
       request,
-      mode === "vault" ? "VAULT" : mode === "health" ? "HEALTH" : "READ",
+      mode === "vault" || mode === "vaults"
+        ? "VAULT"
+        : mode === "health"
+          ? "HEALTH"
+          : "READ",
     );
     if (limited) return limited;
+    if (mode === "vaults")
+      return Response.json(
+        await discover(
+          readClient(Date.now() + 28000),
+          address,
+          cursor,
+          Number(limit),
+        ),
+        { headers },
+      );
     if (mode === "vault") {
       return Response.json(
         await readChain((client) =>
@@ -246,6 +278,7 @@ async function respond(
       { headers },
     );
   } catch (error) {
+    if (mode === "vaults") return fail(503, "discovery_unavailable");
     if (mode === "vault")
       return error instanceof RecoveryNotice
         ? fail(422, "vault_mismatch")

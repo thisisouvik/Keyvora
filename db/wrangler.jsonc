@@ -1,5 +1,6 @@
 {
   "name": "keyvora-history-importer",
+  "vars": { "VAULT_DISCOVERY": "enabled" },
   "main": "scheduled.mjs",
   "define": { "import.meta.main": "false" },
   "compatibility_date": "2026-12-27",

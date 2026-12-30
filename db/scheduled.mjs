@@ -7,7 +7,7 @@ export default {
     if (!url || new URL(url).username !== "keyvora_importer")
       throw Error("Restricted importer connection required");
     try {
-      await importEvents(neon(url));
+      await importEvents(neon(url), env.VAULT_DISCOVERY === "enabled");
     } catch {
       // Never forward database or RPC errors containing request metadata.
       throw Error("Stellar event import failed");

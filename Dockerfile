@@ -17,6 +17,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 FROM dependencies AS build
 COPY apps/web/ apps/web/
+COPY db/discovery.ts db/
 COPY packages/sdk/ packages/sdk/
 COPY docs/assets/ docs/assets/
 COPY evidence/phase4/ evidence/phase4/

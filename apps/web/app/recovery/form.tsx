@@ -7,6 +7,7 @@ import { authorize, checkWallet, Notice } from "../enroll/wallet";
 import { fileSize } from "../enroll/backup";
 import { Inspection } from "./inspection";
 import { Copy } from "../copy";
+import { remember } from "./saved";
 import {
   inspectVault,
   prepareVault,
@@ -124,6 +125,7 @@ export default function Recovery() {
     if (!StrKey.isValidEd25519PublicKey(owner))
       throw new Notice("Enter the original vault owner's public address.");
     const result = await inspectVault(client, owner, id);
+    remember(owner, id);
     setVault(result);
     setReceipt("");
     say("Vault verified directly on Stellar testnet.");
@@ -191,6 +193,7 @@ export default function Recovery() {
     localStorage.removeItem(receiptKey(payer));
     setPending(undefined);
     setReceipt(item.hash);
+    remember(item.owner, next.id);
     setVault(next);
     say(
       `Confirmed on Stellar testnet at ledger ${result.ledger.toLocaleString("en-US")}.`,

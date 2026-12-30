@@ -1,0 +1,58 @@
+.vault-list {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.vault-list article,
+.vault-list details {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.vault-list .dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  justify-content: flex-start;
+}
+.vault-list .dash-actions:first-child {
+  justify-content: space-between;
+}
+.vault-list h2 {
+  margin: 0;
+}
+.vault-list code {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.vault-list a,
+.vault-list .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.vault-list a:hover {
+  text-decoration: underline;
+}
+.vault-list summary {
+  border: 0;
+  padding: 0;
+}
+.vault-list input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--dash-edge);
+  border-radius: 10px;
+  background: var(--dash-field);
+  color: var(--paper);
+  padding: 12px;
+  font: inherit;
+}
+.vault-list form,
+.vault-list p:not(:empty) {
+  margin-top: 12px;
+}

@@ -8,6 +8,7 @@ import WalletControl from "../wallet-control";
 import { Balance, NetworkStatus } from "./account";
 import { Copy as CopyValue } from "../copy";
 import { Events } from "../events";
+import { Vaults } from "./vaults";
 import type { WalletState } from "../wallet-control";
 
 type Stamp = { ledger: number; time: string };
@@ -196,6 +197,9 @@ function Registry({
           )}
         </section>
       </div>
+      {!example && seal && view === "Overview" && (
+        <Vaults key={attempt} owner={address} />
+      )}
       <section className="dash-card proof" hidden={view === "Activity"}>
         <h2>Key details</h2>
         {live && (

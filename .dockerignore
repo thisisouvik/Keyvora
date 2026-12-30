@@ -20,6 +20,8 @@
 !evidence/phase4/drill.json
 !db/config.mjs
 !db/import.mjs
+!db/discovery.ts
+!db/index-vaults.mjs
 !db/watch.mjs
 **/.env*
 **/.dev.vars*

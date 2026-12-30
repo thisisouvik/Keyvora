@@ -71,7 +71,7 @@ await useDatabase("postgres", async (admin) => {
 migrate(fresh);
 migrate(fresh);
 assert.deepEqual(await useDatabase(fresh, status), {
-  migrations: 1,
+  migrations: 2,
   deployments: 2,
   checkpoints: 2,
   events: 0,
@@ -107,7 +107,7 @@ migrate(legacy);
 migrate(legacy);
 await useDatabase(legacy, async (db) => {
   assert.deepEqual(await status(db), {
-    migrations: 1,
+    migrations: 2,
     deployments: 2,
     checkpoints: 2,
     events: 1,

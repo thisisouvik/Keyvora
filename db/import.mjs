@@ -1,6 +1,7 @@
 import { hash, scValToNative, StrKey } from "@stellar/stellar-sdk";
 import { RegistryClient, decode, hex } from "@keyvora/sdk/registry";
 import { connection, deployments, main } from "./config.mjs";
+import { importVaults } from "./index-vaults.mjs";
 
 function requireValid(condition) {
   if (!condition) throw Error("Unverified event or deployment");
@@ -145,7 +146,7 @@ export async function pinned() {
   );
   return client;
 }
-export async function importEvents(db) {
+export async function importEvents(db, discovery = false) {
   const client = await pinned();
   for (const d of deployments) {
     const page = await readPage(db, client, d);
@@ -162,7 +163,13 @@ export async function importEvents(db) {
       advanced: !!changed.length,
     });
   }
+  if (discovery) await importVaults(db, client);
 }
 
 if (import.meta.main)
-  await main(() => importEvents(connection("IMPORT_DATABASE_URL")));
+  await main(() =>
+    importEvents(
+      connection("IMPORT_DATABASE_URL"),
+      process.env.VAULT_DISCOVERY === "enabled",
+    ),
+  );

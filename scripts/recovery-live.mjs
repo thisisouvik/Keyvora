@@ -18,6 +18,7 @@ const client = new RegistryClient();
 await client.checkDeployment();
 const signer = Keypair.random();
 const owner = signer.publicKey();
+const discovery = process.argv.includes("--discovery");
 const destination = Keypair.random().publicKey();
 const feeSigner = Keypair.random();
 const payer = feeSigner.publicKey();
@@ -28,7 +29,8 @@ const fund = await fetch("https://friendbot.stellar.org/?addr=" + owner, {
 });
 assert(fund.ok);
 await fund.arrayBuffer();
-console.log("Disposable account", owner, "destination", destination);
+console.log("Disposable account", owner);
+if (!discovery) console.log("destination", destination);
 async function send(tx, source = signer) {
   assert.equal(tx.source, source.publicKey());
   tx.sign(source);
@@ -38,20 +40,21 @@ async function send(tx, source = signer) {
 }
 const { TransactionBuilder } = await import("@stellar/stellar-sdk");
 const { network } = await import("@keyvora/sdk");
-await send(
-  new TransactionBuilder(await client.server.getAccount(owner), {
-    fee: "1000",
-    networkPassphrase: network.passphrase,
-  })
-    .addOperation(
-      Operation.createAccount({ destination, startingBalance: "10" }),
-    )
-    .addOperation(
-      Operation.createAccount({ destination: payer, startingBalance: "10" }),
-    )
-    .setTimeout(120)
-    .build(),
-);
+if (!discovery)
+  await send(
+    new TransactionBuilder(await client.server.getAccount(owner), {
+      fee: "1000",
+      networkPassphrase: network.passphrase,
+    })
+      .addOperation(
+        Operation.createAccount({ destination, startingBalance: "10" }),
+      )
+      .addOperation(
+        Operation.createAccount({ destination: payer, startingBalance: "10" }),
+      )
+      .setTimeout(120)
+      .build(),
+  );
 let binding = null;
 for (const sealing of [false, true]) {
   const tx = await prepareEnrollment(
@@ -96,37 +99,58 @@ async function action(name) {
 }
 await action("deploy");
 await action("deposit");
-await assert.rejects(
-  prepareVault(client, owner, "claim", state, claim),
-  /precede/,
-);
-const prior = state;
-await action("freeze");
-assert(state.seal < state.cutoff);
-await assert.rejects(prepareVault(client, owner, "withdraw", state), /frozen/);
-await assert.rejects(prepareVault(client, owner, "freeze", prior), /changed/);
-await assert.rejects(
-  prepareVault(client, owner, "claim", state, {
-    ...claim,
-    password: crypto.randomUUID(),
-  }),
-  /backup/,
-);
-await assert.rejects(
-  prepareVault(client, owner, "claim", state, { ...claim, destination: owner }),
-  /different/,
-);
-const before = (await client.server.getAccountEntry(destination)).balance;
-console.log("Claim fee payer", payer);
-await action("claim");
-assert.equal(
-  (await client.server.getAccountEntry(destination)).balance - before,
-  10000000n,
-);
-await assert.rejects(
-  prepareVault(client, owner, "claim", state, claim),
-  /already been paid/,
-);
-console.log(
-  "Confirmed 1 test XLM payout. Pre-freeze claim, frozen withdrawal, stale state, wrong password, self-payment and replay rejected.",
-);
+if (discovery) {
+  const first = state.id;
+  state = null;
+  await action("deploy");
+  await action("deposit");
+  assert.notEqual(state.id, first);
+  await action("withdraw");
+  assert.equal(state.paidTo, owner);
+  console.log("Discovery evidence", {
+    owner,
+    funded: first,
+    withdrawn: state.id,
+  });
+} else {
+  await assert.rejects(
+    prepareVault(client, owner, "claim", state, claim),
+    /precede/,
+  );
+  const prior = state;
+  await action("freeze");
+  assert(state.seal < state.cutoff);
+  await assert.rejects(
+    prepareVault(client, owner, "withdraw", state),
+    /frozen/,
+  );
+  await assert.rejects(prepareVault(client, owner, "freeze", prior), /changed/);
+  await assert.rejects(
+    prepareVault(client, owner, "claim", state, {
+      ...claim,
+      password: crypto.randomUUID(),
+    }),
+    /backup/,
+  );
+  await assert.rejects(
+    prepareVault(client, owner, "claim", state, {
+      ...claim,
+      destination: owner,
+    }),
+    /different/,
+  );
+  const before = (await client.server.getAccountEntry(destination)).balance;
+  console.log("Claim fee payer", payer);
+  await action("claim");
+  assert.equal(
+    (await client.server.getAccountEntry(destination)).balance - before,
+    10000000n,
+  );
+  await assert.rejects(
+    prepareVault(client, owner, "claim", state, claim),
+    /already been paid/,
+  );
+  console.log(
+    "Confirmed 1 test XLM payout. Pre-freeze claim, frozen withdrawal, stale state, wrong password, self-payment and replay rejected.",
+  );
+}
