@@ -25,7 +25,7 @@ for (const engine of [chromium, firefox]) {
         await page.locator("header").evaluate((header) =>
           [
             ...header.querySelectorAll(
-              ".brand, .enroll-link, .wallet-toggle, .menu, nav a, #wallet-panel",
+              ".brand, .dashboard-link, .wallet-toggle, .menu, nav a, #wallet-panel",
             ),
           ].every((el) => {
             const r = el.getBoundingClientRect();

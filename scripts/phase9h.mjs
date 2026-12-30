@@ -51,6 +51,14 @@ for (const engine of [chromium, firefox]) {
         fullPage: true,
       });
     };
+    await page.goto(base + "/how-it-works");
+    await page.locator(".guide-milestones button").last().press("Enter");
+    await page
+      .getByText("A separate account paid the fee", { exact: false })
+      .waitFor();
+    await page.locator("#claim summary").press("Enter");
+    await page.locator("#claim a").first().waitFor();
+    await audit("guide");
     await page.goto(base);
     await page.locator(".hero-actions .primary").waitFor();
     await audit("home");

@@ -13,7 +13,7 @@ const descriptions = {
     "Connect the Keyvora MCP server to Codex, Claude Code or Cursor and inspect public Stellar testnet accounts.",
   home: "Check a post-quantum key receipt and run a live Stellar testnet vault drill. Compare early, late and missing proofs before a payout.",
   "how-it-works":
-    "See how a Stellar account binds an ML-DSA-65 key, seals proof of possession and presents a fresh proof to a Soroban vault.",
+    "Follow a Stellar testnet deposit through backup registration, a vault freeze and a payout. See when a signed claim qualifies and why a vault can reject it.",
   "recovery-drill":
     "Deploy a disposable Stellar testnet vault, freeze deposits and test a 1 XLM claim with an early, late or missing seal.",
   developers:

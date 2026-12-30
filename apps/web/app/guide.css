@@ -1,0 +1,251 @@
+.payment-summary,
+.guide {
+  width: min(1180px, 100% - 2 * var(--space));
+  margin-inline: auto;
+}
+.payment-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(34px, 5vw, 62px);
+}
+.payment-summary h2 {
+  font-size: clamp(32px, 3.3vw, 46px);
+}
+.payment-summary small {
+  margin-bottom: 10px;
+}
+.payment-summary p {
+  max-width: 42ch;
+  font-size: 16px;
+}
+.payment-summary a {
+  flex: none;
+}
+.guide-opening,
+.guide-body {
+  display: grid;
+  gap: clamp(36px, 6vw, 94px);
+}
+.guide-opening {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding-block: clamp(42px, 6vw, 88px);
+}
+.guide h1 {
+  font-size: clamp(52px, 6.2vw, 90px);
+  margin: 20px 0 30px;
+  line-height: 1;
+}
+.guide h1 em {
+  display: block;
+  margin-top: 4px;
+}
+.guide p,
+.guide li {
+  color: var(--muted);
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.65;
+}
+.guide :where(p + p, li + li) {
+  margin-top: 16px;
+}
+.guide strong {
+  font-weight: 550;
+  color: white;
+}
+.guide-timeline {
+  margin: 0;
+  padding: clamp(22px, 3vw, 40px);
+  background:
+    radial-gradient(ellipse at 90% 0%, #ffda3226, transparent 64%), #11110f;
+  border: 1px solid #ffda3238;
+  border-radius: 24px;
+}
+.guide-timeline figcaption {
+  font: 500 12px / 1.5 var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.guide .timeline-hint {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.guide-milestones {
+  margin-block: 14px;
+  position: relative;
+}
+.guide-milestones::before {
+  content: "";
+  position: absolute;
+  inset: 16.666% auto 16.666% 9px;
+  width: 1px;
+  background: linear-gradient(var(--accent), #ffda3255);
+}
+.guide-milestones button {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  grid-template-columns: 20px 1fr auto;
+  column-gap: 16px;
+  row-gap: 3px;
+}
+.guide-milestones button::before {
+  content: "";
+  position: relative;
+  grid-row: span 2;
+  margin-left: 4px;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+.guide-milestones button[aria-pressed="true"]::before {
+  background: var(--accent);
+  box-shadow:
+    0 0 0 4px #423915,
+    0 0 20px #ffda3290;
+}
+.guide-milestones span {
+  font: 13px / 1.5 var(--mono);
+  color: var(--muted);
+}
+.guide-milestones strong {
+  grid-column: 2;
+  font-size: clamp(20px, 1.7vw, 24px);
+  letter-spacing: -0.035em;
+}
+#milestone-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  min-height: calc(5em + 22px);
+  font-size: 16px;
+}
+.guide-timeline p span {
+  display: block;
+}
+.guide-timeline .link {
+  margin-top: 8px;
+}
+.guide-body {
+  grid-template-columns: 1fr 2.5fr;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(36px, 5vw, 72px);
+}
+.guide aside {
+  align-self: start;
+}
+@media (min-width: 901px) and (min-height: 540px) {
+  .guide aside {
+    position: sticky;
+    top: 112px;
+  }
+}
+.guide-chapters a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide aside a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 16px;
+  font-size: 15px;
+}
+.guide aside span,
+.guide li::marker {
+  font: 13px var(--mono);
+  color: var(--accent);
+}
+.guide-chapters {
+  min-width: 0;
+  max-width: 74ch;
+}
+.guide-chapters section {
+  scroll-margin-top: 20px;
+}
+.guide-chapters section + section {
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.guide h2 {
+  font-size: clamp(32px, 3.4vw, 46px);
+  margin-bottom: 22px;
+  text-wrap: balance;
+}
+.guide ol {
+  padding-left: 22px;
+}
+.guide li {
+  padding-left: 8px;
+}
+.guide details p {
+  padding-bottom: 20px;
+}
+.guide summary {
+  line-height: 1.35;
+}
+.guide dl {
+  display: block;
+  margin-top: 0;
+}
+.guide dd {
+  text-align: left;
+  overflow-wrap: anywhere;
+  margin: 6px 0 18px;
+}
+.guide-milestones span:last-child {
+  grid-area: 1 / 3 / 3 / 4;
+}
+.guide-milestones button:is(:hover, [aria-pressed="true"]) strong,
+.guide-milestones button[aria-pressed="true"] span:last-child {
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  .guide-opening,
+  .guide-body {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 68ch;
+    margin: auto;
+  }
+  .guide aside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+  .guide aside small {
+    grid-column: 1 / -1;
+  }
+  .payment-summary {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+}
+@media (max-width: 480px) {
+  .guide-opening {
+    padding-top: 22px;
+  }
+  .guide-milestones button {
+    grid-template-columns: 20px 1fr;
+    column-gap: 10px;
+  }
+  .guide-milestones button::before {
+    grid-row: span 3;
+  }
+  .guide-milestones span:last-child {
+    grid-area: auto / 2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-timeline p span {
+    animation: rise 250ms ease-out;
+  }
+}

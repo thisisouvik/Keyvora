@@ -6,6 +6,7 @@ import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { mkdirSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
+import { payout, vaultContract } from "../apps/web/app/recovery/example.ts";
 import drill from "../evidence/phase4/drill.json" with { type: "json" };
 const probe = createServer().listen(0, "127.0.0.1");
 await once(probe, "listening");
@@ -80,7 +81,7 @@ try {
     "check-account",
   ];
   await page.goto(base);
-  await get('nav a[href="/dashboard"]').click();
+  await get('header a[href="/dashboard"]').click();
   await page.waitForURL(base + "/dashboard");
   await get(".sidebar button[aria-current=page]").waitFor();
   await get(".sidebar a[href='/how-it-works']").click();
@@ -141,24 +142,72 @@ try {
   await shot("formation");
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await delay(450);
-  await get(".intro button").click();
+  await get("#how").evaluate((el) => el.scrollIntoView());
   await delay(1200);
   await shot("drill");
   assert.equal(
     await get(".second").evaluate((el) => getComputedStyle(el).opacity),
     "1",
   );
-  await get(".second a").click();
-  await delay(1200);
+  const visitGuide = async () => {
+    assert.equal(
+      await get(
+        "main #compare, main #faq, main #developers, .footer-art, header a[href='/enroll']",
+      ).count(),
+      0,
+    );
+    assert.equal(await get(".second li").count(), 3);
+    assert.equal(
+      await get(".payment-summary a").getAttribute("href"),
+      "https://stellar.expert/explorer/testnet/tx/" + payout.hash,
+    );
+    await get(".second a").press("Enter");
+    await page.waitForURL(base + "/how-it-works");
+    await get(".guide h1").waitFor();
+    assert.equal(await get(".guide-chapters section").count(), 6);
+    assert.equal(await get("main .second").count(), 0);
+    const steps = get(".guide-milestones button");
+    const ledgers = [payout.seal, payout.freeze, payout.ledger];
+    for (const [index, ledger] of ledgers.entries()) {
+      const button = steps.nth(index);
+      assert(
+        (await button.innerText()).includes(ledger.toLocaleString("en-US")),
+      );
+      await button.press("Enter");
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await get(".guide-milestones [aria-pressed=true]").count(),
+        1,
+      );
+    }
+    await visible("A separate account paid the fee");
+    await get(".guide aside a[href='#claim']").click();
+    await page.waitForURL(base + "/how-it-works#claim");
+    await page.reload();
+    await get("#claim summary").press("Enter");
+    await get("#claim a[href$='" + vaultContract + "']").waitFor();
+    assert.equal(await get("#claim a").count(), 5);
+    await shot("proof-" + page.viewportSize().width);
+    for (const answer of await get("#limits details").all()) {
+      await answer.locator("summary").press("Enter");
+      await answer.locator("p").waitFor();
+    }
+    await get("#start a[href='/recovery-drill']").click();
+    await page.waitForURL(base + "/recovery-drill");
+    await get("#compare").waitFor();
+    await page.waitForFunction(() => window.scrollY === 0);
+  };
+  await visitGuide();
   await shot("comparison");
   const footerCheck = async (name) => {
+    await page.goto(base);
     await get("footer").evaluate((el) =>
       el.scrollIntoView({ behavior: "instant" }),
     );
     await delay(350);
     await shot(name);
     assert(
-      await get("header a[href='/enroll']").evaluate((link) => {
+      await get("header a[href='/dashboard']").evaluate((link) => {
         const box = link.getBoundingClientRect();
         return (
           box.left > innerWidth / 2 - box.width / 2 &&
@@ -173,32 +222,29 @@ try {
           )
         );
       }),
-      "Enrollment stays visible and clickable above the footer",
-    );
-    assert.equal(
-      await get("footer .footer-art").evaluate(
-        (el) => el.scrollWidth <= el.clientWidth,
-      ),
-      true,
+      "Dashboard stays visible and clickable above the footer",
     );
     assert.deepEqual(
-      await get("footer a[target]").evaluateAll((els) =>
-        els.map((el) => el.href),
+      await get("footer .footer-links a").evaluateAll((links) =>
+        links.map((a) => a.getAttribute("href")),
       ),
       [
-        "contract/" + drill.registry,
-        "contract/" + drill.drill,
-        "tx/" + drill.transactions.claim.hash,
-      ].map((part) => "https://stellar.expert/explorer/testnet/" + part),
+        "/dashboard",
+        "/check-account",
+        "/developers",
+        "/faq",
+        "https://github.com/thisisouvik/Keyvora",
+      ],
     );
-    await get("footer .primary").click();
+    await get("footer a[href='/check-account']").click();
     await page.waitForURL(base + "/check-account");
     await get("main input").waitFor();
-    await get("footer .footer-base a").click();
+    await get("footer a[href='#top']").click();
     await page.waitForFunction(() => window.scrollY === 0);
     await page.goto(base);
   };
   await footerCheck("footer");
+  await page.goto(base + "/recovery-drill");
   await get("#compare").evaluate((el) =>
     el.scrollIntoView({ behavior: "instant" }),
   );
@@ -315,16 +361,55 @@ try {
   await page.goto(base + "/#top");
   await delay(1250);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await get(".intro button").click();
-  await delay(200);
-  await get(".second a").click();
+  assert.equal(await get(".pause").isVisible(), false);
+  await visitGuide();
   await delay(200);
   await shot("mobile-comparison");
   await get(".row").first().click();
   await get("dialog code").first().waitFor();
   await shot("mobile-receipt");
   await close();
-  assert.equal(await get(".pause").isVisible(), false);
+  for (const width of [320, 390, 768, 1366]) {
+    await page.setViewportSize({ width, height: 840 });
+    for (const [name, route] of [
+      ["home", "/"],
+      ["guide", "/how-it-works"],
+    ]) {
+      await page.goto(base + route);
+      await get("main h1").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.screenshot({
+        path: path + "9ja-" + name + "-" + width + ".png",
+        fullPage: true,
+      });
+      if (process.argv.includes("--compare-preview")) {
+        const height = () =>
+          page.evaluate(() => document.documentElement.scrollHeight);
+        const after = await height();
+        await page.goto(
+          "https://keyvora-preview.souvikmandals10.workers.dev" + route,
+          {
+            timeout: 30000,
+          },
+        );
+        await get("main h1").waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: path + "9ja-before-" + name + "-" + width + ".png",
+          fullPage: true,
+        });
+        console.log(name, { width, before: await height(), after });
+      }
+    }
+  }
+  console.log(
+    "Home and guide layout, timeline, keyboard and direct proof links passed",
+  );
   if (process.argv.includes("--real-only")) {
     await page.goto(url);
     await visible("Live testnet · Sealed");

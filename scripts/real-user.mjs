@@ -100,7 +100,7 @@ for (const engine of [chromium, firefox]) {
     await page.goto(base);
     await layout();
     const gold = "rgb(255, 218, 50)";
-    for (const selector of [".enroll-link", ".search button"]) {
+    for (const selector of [".dashboard-link", ".search button"]) {
       const button = get(selector);
       await button.waitFor();
       assert.equal(
@@ -118,7 +118,10 @@ for (const engine of [chromium, firefox]) {
     if (chrome) {
       await page.getByRole("button", { name: "Pause animation" }).click();
       await page.getByRole("button", { name: "Play animation" }).waitFor();
-      assert.equal(await page.evaluate(() => sessionStorage.getItem("motion")), "off");
+      assert.equal(
+        await page.evaluate(() => sessionStorage.getItem("motion")),
+        "off",
+      );
       await page.reload();
       await page.getByRole("button", { name: "Play animation" }).click();
       await page.getByRole("button", { name: "Pause animation" }).waitFor();
@@ -179,7 +182,12 @@ for (const engine of [chromium, firefox]) {
       "live lookup matches RPC, reload, missing record and history passed",
     );
     await nav("how-it-works");
-    await get(".second a").click();
+    await get(".guide-milestones button").last().press("Enter");
+    await see("A separate account paid the fee");
+    await get("#claim summary").click();
+    await get("#claim a").first().waitFor();
+    await layout();
+    await get("#start a[href='/recovery-drill']").click();
     await page.waitForURL(base + "/recovery-drill");
     for (const role of ["early", "missing", "late"]) {
       const row = get('a[href="#receipt/' + role + '"]');
@@ -216,17 +224,11 @@ for (const engine of [chromium, firefox]) {
       await answer.locator("p").waitFor();
       await answer.locator("summary").click();
     }
-    const standaloneLookup =
-      (await get("footer .primary").getAttribute("href")) === "/check-account";
-    await get("footer .primary").click();
-    if (standaloneLookup) {
-      await page.waitForURL(base + "/check-account");
-      await get("main input").waitFor();
-    } else {
-      await get("dialog input").waitFor();
-      await close();
-    }
-    await get("header .enroll-link").click();
+    await get("footer a[href='/check-account']").click();
+    await page.waitForURL(base + "/check-account");
+    await get("main input").waitFor();
+    await nav("how-it-works");
+    await get("#start a[href='/enroll']").click();
     if (local) {
       await page.getByRole("button", { name: /Connect Varial/ }).click();
       await see("Open the Varial wallet extension");

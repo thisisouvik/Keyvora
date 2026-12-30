@@ -47,17 +47,9 @@ export function Navigation({ section }: { section?: Section }) {
     <header className="site-header">
       <Brand />
       <WalletControl onOpen={() => toggle(false)} />
-      <a
-        href="/enroll"
-        className="check enroll-link"
-        title="Signing is available locally only"
-      >
-        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="16" cy="8" r="5.5" />
-          <path d="m12 12-9 9m2-2 2 2m1-5 2 2" />
-        </svg>
-        Enroll a key
-      </a>
+      <NextLink href="/dashboard" className="check dashboard-link">
+        Dashboard <span aria-hidden="true">↗</span>
+      </NextLink>
       <button
         ref={menu}
         className="menu"
@@ -70,9 +62,6 @@ export function Navigation({ section }: { section?: Section }) {
         {open ? "×" : "☰"}
       </button>
       <nav id="nav" className={open ? "open" : ""} aria-label="Main">
-        <NextLink href="/dashboard" onClick={() => toggle(false)}>
-          Dashboard
-        </NextLink>
         {Object.entries(pages)
           .filter(([id]) => id !== "faq")
           .map(([id, title]) => (
@@ -103,10 +92,9 @@ export function Hero() {
           Recover a deposit. <em>After a freeze.</em>
         </h1>
         <p>
-          Seal a backup key before a vault freezes withdrawals. Then prove
-          control
-          <br className="wide" /> of that key to claim your deposit on Stellar
-          testnet.
+          Register a backup key while you control your wallet. If a
+          participating vault pauses withdrawals, use that key to claim your
+          deposit.
         </p>
         <div className="hero-actions">
           <NextLink className="primary" href="/recovery-drill">
@@ -159,20 +147,6 @@ export function Hero() {
         <output id="hero-error">
           {error ? "Enter a 56-character public account beginning with G." : ""}
         </output>
-        <div className="intro">
-          <button
-            type="button"
-            onClick={() => document.getElementById("how")?.scrollIntoView()}
-          >
-            How it works
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-          <NextLink className="link" href="/developers">
-            Developer docs ↗
-          </NextLink>
-        </div>
       </div>
     </section>
   );
@@ -180,29 +154,25 @@ export function Hero() {
 
 const steps = [
   [
-    "Bind",
-    "A Stellar account approves a fingerprint of its post-quantum public key.",
+    "Register",
+    "Your wallet approves the fingerprint of a backup key you keep offline.",
   ],
+  ["Seal", "Stellar records when you proved control of that key."],
   [
-    "Prove",
-    "The key holder signs a challenge. The registry checks the ML-DSA-65 signature.",
-  ],
-  [
-    "Seal",
-    "The registry records the ledger and time. The test vault compares this seal with its recovery cutoff.",
+    "Recover",
+    "After a freeze, sign for a new destination. The vault checks that your seal came first.",
   ],
 ];
 
-export function How({ standalone = false }: { standalone?: boolean }) {
-  const Heading = standalone ? "h1" : "h2";
+export function How() {
   return (
     <section id="how" className="second">
       <div className="orbit" aria-hidden="true" />
       <div className="steps">
         <small>How it works</small>
-        <Heading className="page-title">
-          From key to <em>proof.</em>
-        </Heading>
+        <h2>
+          One key. <em>Three steps.</em>
+        </h2>
         <ol>
           {steps.map(([title, detail], i) => (
             <li key={title}>
@@ -214,11 +184,8 @@ export function How({ standalone = false }: { standalone?: boolean }) {
             </li>
           ))}
         </ol>
-        <NextLink
-          href={standalone ? "/recovery-drill" : "#compare"}
-          className="primary"
-        >
-          Compare all three outcomes <span>↓</span>
+        <NextLink href="/how-it-works" className="link">
+          Follow a deposit from start to finish →
         </NextLink>
       </div>
     </section>
@@ -247,87 +214,23 @@ const questions = [
     "No. Checking a record only takes a public address. Never enter a private key or recovery phrase.",
   ],
 ];
-export function Resources({
-  address,
-  section,
-}: {
-  address: string;
-  section?: Section;
-}) {
-  const Heading = section ? "h1" : "h2";
-  const [copied, setCopied] = useState("");
-  const endpoint = `/api/v1/accounts/${address}/live`;
+export function FAQ() {
   return (
-    <>
-      {!section && (
-        <section className="resources" id="developers">
-          <div>
-            <small>Developers</small>
-            <Heading className="page-title">
-              Read the <em>registry.</em>
-            </Heading>
-            <p>
-              Check a public account directly against the testnet contract. The
-              response includes the ledger and the current record, if one
-              exists.
-            </p>
-            <a
-              href={endpoint}
-              target="_blank"
-              className="link"
-              rel="noreferrer"
-            >
-              Open live response ↗
-            </a>
-          </div>
-          <div className="sample">
-            <div>
-              <span>HTTP request</span>
-              <button
-                type="button"
-                aria-live="polite"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      location.origin + endpoint,
-                    );
-                    setCopied("Copied");
-                  } catch {
-                    setCopied("Copy unavailable");
-                  }
-                  setTimeout(() => setCopied(""), 1800);
-                }}
-              >
-                {copied || "Copy URL"}
-              </button>
-            </div>
-            <code>
-              <b>GET</b> /api/v1/accounts/
-              <wbr />
-              <span>{address}</span>/live
-            </code>
-            <p>Example using the early-seal account</p>
-          </div>
-        </section>
-      )}
-      {(!section || section === "faq") && (
-        <section id="faq" className="resources">
-          <div>
-            <small>FAQ</small>
-            <Heading className="page-title">
-              Common <em>questions.</em>
-            </Heading>
-          </div>
-          <div>
-            {questions.map(([title, description]) => (
-              <details key={title}>
-                <summary>{title}</summary>
-                <p>{description}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-    </>
+    <section id="faq" className="resources">
+      <div>
+        <small>FAQ</small>
+        <h1 className="page-title">
+          Common <em>questions.</em>
+        </h1>
+      </div>
+      <div>
+        {questions.map(([title, description]) => (
+          <details key={title}>
+            <summary>{title}</summary>
+            <p>{description}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

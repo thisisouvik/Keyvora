@@ -162,9 +162,6 @@
   }
 }
 @media (max-width: 420px) {
-  header .enroll-link svg {
-    display: none;
-  }
   .wallet-toggle {
     gap: 4px;
     padding-inline: 7px;

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import drill from "../../../evidence/phase4/drill.json";
-import { Brand, Navigation, Hero, How, Resources } from "./sections";
-import { pages, type Section } from "./pages";
+import { Brand, Navigation, Hero, How, FAQ } from "./sections";
+import { Guide, PaymentSummary } from "./guide";
+import type { Section } from "./pages";
 import Scene from "./scene";
 import { retryNotice } from "./retry";
 import { Copy } from "./copy";
@@ -352,7 +353,6 @@ export default function Experience({
   section?: Section;
   agentGuide?: boolean;
 }) {
-  const Heading = section ? "h1" : "h2";
   const [route, setRoute] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const focus = useRef<HTMLElement | null>(null);
@@ -400,36 +400,37 @@ export default function Experience({
       <Navigation section={section} />
       <main id="top" className={section ? "subpage" : undefined}>
         <div id="content" tabIndex={-1} />
-        {(!section || section === "how-it-works") && (
+        {!section && (
           <div className="track">
             <div className="stage">
               <Scene covered={!!route} />
-              {!section && <Hero />}
-              <How standalone={!!section} />
+              <Hero />
+              <How />
             </div>
+            <PaymentSummary />
           </div>
         )}
-        {(!section || section === "recovery-drill") && (
+        {section === "how-it-works" && <Guide registry={contract} />}
+        {section === "recovery-drill" && (
           <section id="compare">
             <small>Recorded recovery drill · Stellar testnet</small>
-            <Heading className="page-title">
+            <h1 className="page-title">
               Three accounts. <em>One cutoff.</em>
-            </Heading>
+            </h1>
             <p>
               Only the account sealed before ledger {num(drill.cutoff)}{" "}
               qualified. The vault paid 1 test XLM and rejected the other two
               claims in simulation.
             </p>
-            {section === "recovery-drill" && (
-              <div className="drill-actions">
-                <a className="primary" href="#live">
-                  Run a live drill ↓
-                </a>
-                <a className="link" href="/recovery#example">
-                  Verify a paid vault ↗
-                </a>
-              </div>
-            )}
+
+            <div className="drill-actions">
+              <a className="primary" href="#live">
+                Run a live drill ↓
+              </a>
+              <a className="link" href="/recovery#example">
+                Verify a paid vault ↗
+              </a>
+            </div>
             <div className="scale" aria-hidden="true">
               <span>Early · {num(drill.seals.early)}</span>
               <span>Cutoff · {num(drill.cutoff)}</span>
@@ -460,13 +461,7 @@ export default function Experience({
                 <span>View receipt ↗</span>
               </a>
             ))}
-            {section === "recovery-drill" ? (
-              <LiveDrill />
-            ) : (
-              <a className="primary" href="/recovery-drill#live">
-                Run a live drill ↗
-              </a>
-            )}
+            <LiveDrill />
           </section>
         )}
         {section === "check-account" && (
@@ -485,51 +480,18 @@ export default function Experience({
           ) : (
             <DeveloperDocs address={drill.accounts.early} />
           ))}
-        <Resources section={section} address={drill.accounts.early} />
+        {section === "faq" && <FAQ />}
       </main>
       <footer>
-        <div className="footer-grid">
-          <div className="footer-about">
-            <Brand />
-            <p>
-              Post-quantum key verification and a recovery drill on Stellar
-              testnet.
-            </p>
-            <a className="primary" href="/check-account">
-              Check account <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div>
-            <h2>Explore</h2>
-            {Object.entries(pages).map(([slug, title]) => (
-              <a key={slug} href={`/${slug}`}>
-                {title}
-              </a>
-            ))}
-          </div>
-          <div>
-            <h2>On Stellar</h2>
-            <Link contract id={contract} label="Registry contract" />
-            <Link contract id={drill.drill} label="Vault contract" />
-            <Link
-              id={drill.transactions.claim.hash}
-              label="Claim transaction"
-            />
-          </div>
+        <Brand />
+        <div className="footer-links">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/check-account">Check account</a>
+          <a href="/developers">Developer docs</a>
+          <a href="/faq">FAQ</a>
+          <a href="https://github.com/thisisouvik/Keyvora">GitHub ↗</a>
         </div>
-        <div className="footer-art" aria-hidden="true">
-          Keyvora
-        </div>
-        <div className="footer-base">
-          <span>© 2026 Keyvora</span>
-          <span className="network">
-            <i />
-            Stellar testnet
-          </span>
-          <a href="#top">
-            Back to top <span aria-hidden="true">↑</span>
-          </a>
-        </div>
+        <a href="#top">Back to top ↑</a>
       </footer>
       <dialog
         ref={dialog}
