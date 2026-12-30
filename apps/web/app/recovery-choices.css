@@ -1,5 +1,4 @@
-.journeys,
-.live-run {
+.journeys {
   width: min(1180px, 100% - 2 * var(--space));
   text-align: center;
 }
@@ -70,23 +69,6 @@
 .journeys .journey-links a {
   padding: 14px 0;
 }
-.live-run p {
-  max-width: 64ch;
-  margin: 18px auto;
-}
-.live-run .primary {
-  margin-inline: auto;
-}
-.live-run legend {
-  color: var(--accent);
-  font-weight: 500;
-}
-.live-run li {
-  padding-block: 4px;
-}
-.live-run:focus {
-  outline-offset: 4px;
-}
 #compare h2.page-title {
   font-size: clamp(34px, 4vw, 56px);
 }
@@ -113,13 +95,5 @@
   .drill-actions strong {
     grid-column: 1 / -1;
     margin: 0;
-  }
-  .live-run fieldset {
-    display: grid;
-    justify-content: center;
-  }
-  .live-run label {
-    margin: 0;
-    min-height: 44px;
   }
 }

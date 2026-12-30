@@ -415,7 +415,7 @@ export default function Experience({
         {section === "recovery-drill" && (
           <>
             <RecoveryChoices />
-            <LiveDrill />
+            <LiveDrill registry={contract} />
             <section id="compare">
               <small>Recorded recovery drill · Stellar testnet</small>
               <h2 className="page-title">

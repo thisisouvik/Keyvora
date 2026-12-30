@@ -35,6 +35,7 @@ function requireState(valid: unknown): asserts valid {
 export async function* rehearse(
   mode: "early" | "late" | "missing",
   note: (message: string, tx?: string) => void,
+  identify: (role: "owner" | "vault" | "recipient", address: string) => void,
 ) {
   const client = new RegistryClient();
   const { server } = client;
@@ -52,7 +53,8 @@ export async function* rehearse(
       hex(wasmHash) ===
         "b8ffd0cba70c43a3303127fdadfce6d45351b03ddf7ca8c8fc46d6d535d649dd",
     );
-    note("Funding disposable account " + owner);
+    identify("owner", owner);
+    note("Funding disposable account");
     const funding = await fetch(
       "https://friendbot.stellar.org/?addr=" + owner,
       { signal: AbortSignal.timeout(45000) },
@@ -86,6 +88,7 @@ export async function* rehearse(
       Operation.createAccount({ destination: target, startingBalance: "10" }),
       true,
     );
+    identify("recipient", target);
     const id = await submit(
       "Deploy vault",
       Operation.createCustomContract({
@@ -121,7 +124,7 @@ export async function* rehearse(
         config.operator === owner &&
         config.asset === asset,
     );
-    note("Vault " + id);
+    identify("vault", id);
     yield "Deposit 1 test XLM";
     const position = await submit(
       "Deposit",
@@ -214,7 +217,7 @@ export async function* rehearse(
           (await balance(id)) === 0n &&
           paid.paid_to === target,
       );
-      note("Verified · 1 test XLM paid to " + target);
+      note("Verified · 1 test XLM paid to the recipient");
     }
   } finally {
     keys.secretKey.fill(0);

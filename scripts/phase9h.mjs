@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium, firefox } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { RegistryClient } from "@keyvora/sdk/registry";
+import { RegistryClient, registry } from "@keyvora/sdk/registry";
 import { verifyReceipt } from "../apps/web/app/recovery/vault.ts";
 import {
   payout,
@@ -92,6 +92,14 @@ for (const engine of [chromium, firefox]) {
       .getByText("No payment is submitted.", { exact: false })
       .waitFor();
     assert.equal(await page.locator("#live li").count(), 0);
+    const verify = page.locator("#live .drill-tools a");
+    assert.equal(await verify.count(), 1);
+    assert.equal(
+      await verify.getAttribute("href"),
+      "https://stellar.expert/explorer/testnet/contract/" + registry.contract,
+    );
+    assert.equal(await verify.getAttribute("target"), "_blank");
+    assert.equal(await page.locator("#live code").innerText(), registry.contract);
     await page.goBack();
     await page.waitForURL(base + "/recovery-drill");
     await page.locator(".drill-actions a[href='/dashboard']").click();

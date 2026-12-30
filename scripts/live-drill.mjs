@@ -21,7 +21,21 @@ try {
       .getByRole("radio")
       .nth(["early", "late", "missing"].indexOf(mode))
       .check();
-    const button = box.locator("button");
+    const button = box.locator("button.primary");
+    const addresses = box.locator(".drill-address code");
+    const verifyAddresses = async (expected) => {
+      assert.equal(await addresses.count(), expected);
+      for (const row of await box.locator(".drill-address:has(code)").all()) {
+        const id = await row.locator("code").innerText();
+        assert.match(id, /^[CG][A-Z2-7]{55}$/);
+        const kind = id.startsWith("C") ? "contract" : "account";
+        assert.equal(
+          await row.getByRole("link", { name: /Verify/ }).getAttribute("href"),
+          "https://stellar.expert/explorer/testnet/" + kind + "/" + id,
+        );
+      }
+    };
+    await verifyAddresses(1);
     for (let i = 0; i < 6; i++) {
       const label = await button.innerText();
       if (label === "Reset drill") break;
@@ -29,7 +43,7 @@ try {
       await button.click();
       await page.waitForFunction(
         (old) => {
-          const b = document.querySelector("#live button");
+          const b = document.querySelector("#live button.primary");
           return b && !b.disabled && b.innerText !== old;
         },
         label,
@@ -38,6 +52,9 @@ try {
     }
     const log = await box.locator("ol").innerText();
     console.log(log);
+    await verifyAddresses(4);
+    assert.equal(await box.locator('a[href*="/contract/"]').count(), 2);
+    assert.equal(await box.locator('a[href*="/account/"]').count(), 2);
     const cutoff = Number(log.match(/Cutoff ledger (\d+)/)?.[1]);
     const seal = Number(log.match(/Sealed at ledger (\d+)/)?.[1]);
     assert(cutoff > 0);
@@ -75,8 +92,22 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    for (const width of [390, 1366, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await box.screenshot({
+        path: `evidence/phase6/drill-${mode}-${width}.png`,
+        animations: "disabled",
+        style: "header, .skip { visibility: hidden; }",
+      });
+    }
     await button.click();
     assert.equal(await box.locator("li").count(), 0);
+    await verifyAddresses(1);
     await page.close();
   }
 } finally {
