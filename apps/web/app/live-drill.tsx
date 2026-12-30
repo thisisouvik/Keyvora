@@ -45,13 +45,19 @@ export function LiveDrill() {
     }
   }
   return (
-    <div id="live" className="live-run">
-      <small>Live · Stellar testnet</small>
-      <h2>Try your own freeze</h2>
+    <section
+      id="live"
+      tabIndex={-1}
+      className="live-run"
+      aria-labelledby="try-title"
+    >
+      <small>Try · Live Stellar testnet</small>
+      <h2 id="try-title">Try your own freeze</h2>
       <p>
-        Choose when to prove your key. Each step uses fresh disposable accounts
-        in this tab and sends real testnet transactions. No wallet required.
-        Closing the page loses the keys.
+        Allow a few minutes. Friendbot funds a disposable account for the
+        deposit and network fees. Each step uses Stellar testnet. Your wallet
+        stays untouched. Keep this tab open. Reloading or leaving discards the
+        keys.
       </p>
       <fieldset disabled={running || log.length > 0}>
         <legend>Key timing</legend>
@@ -67,6 +73,11 @@ export function LiveDrill() {
           </label>
         ))}
       </fieldset>
+      <p>
+        {mode === "early"
+          ? "Seal first, then freeze and submit a real claim for 1 test XLM."
+          : "The vault and deposit are real. The final claim runs in simulation only. No payment is submitted."}
+      </p>
       <ol aria-live="polite">
         {log.map(({ message, tx }) => (
           <li key={message}>
@@ -107,6 +118,6 @@ export function LiveDrill() {
           {running ? "Waiting for testnet…" : label}
         </button>
       )}
-    </div>
+    </section>
   );
 }

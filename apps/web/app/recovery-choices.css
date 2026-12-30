@@ -1,0 +1,125 @@
+.journeys,
+.live-run {
+  width: min(1180px, 100% - 2 * var(--space));
+  text-align: center;
+}
+.journeys {
+  margin: clamp(24px, 4vw, 64px) auto 0;
+}
+.journeys em {
+  color: var(--accent);
+}
+.journeys .drill-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+  margin-top: clamp(28px, 4vw, 52px);
+}
+.drill-actions > a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 14px;
+  border-radius: 22px;
+  padding: clamp(20px, 2.5vw, 36px);
+  background:
+    radial-gradient(ellipse at top left, #ffda3210, transparent 75%), var(--ink);
+  border: 1px solid var(--line);
+}
+.drill-actions > a[href="#live"] {
+  background:
+    radial-gradient(ellipse at top left, #ffda3230, transparent 80%), var(--ink);
+  border-color: #ffda3260;
+}
+.drill-actions a:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.drill-actions svg {
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 14px;
+}
+.drill-actions h2 {
+  font-size: clamp(32px, 3.3vw, 48px);
+  color: var(--paper);
+}
+.drill-actions p {
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+.drill-actions strong {
+  margin-top: auto;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--accent);
+}
+.journey-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.journeys .journey-links a {
+  padding: 14px 0;
+}
+.live-run p {
+  max-width: 64ch;
+  margin: 18px auto;
+}
+.live-run .primary {
+  margin-inline: auto;
+}
+.live-run legend {
+  color: var(--accent);
+  font-weight: 500;
+}
+.live-run li {
+  padding-block: 4px;
+}
+.live-run:focus {
+  outline-offset: 4px;
+}
+#compare h2.page-title {
+  font-size: clamp(34px, 4vw, 56px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drill-actions > a:is(:hover, :focus-visible) {
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 767px) {
+  .journeys .drill-actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .drill-actions > a {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px 14px;
+  }
+  .drill-actions svg {
+    width: 26px;
+    margin: 0;
+  }
+  .drill-actions p,
+  .drill-actions strong {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .live-run fieldset {
+    display: grid;
+    justify-content: center;
+  }
+  .live-run label {
+    margin: 0;
+    min-height: 44px;
+  }
+}

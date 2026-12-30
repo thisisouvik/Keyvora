@@ -93,7 +93,9 @@ export function Inspection({
         {example
           ? result
             ? "Verified payout"
-            : "Check a payout"
+            : error
+              ? "Verification unavailable"
+              : "Check a payout"
           : "Inspect a vault"}
       </h2>
       {!local && <p>Signing is restricted to local review.</p>}
@@ -182,9 +184,13 @@ export function Inspection({
         <button
           className="link"
           type="button"
-          onClick={() => refresh((n) => n + 1)}
+          onClick={() => {
+            setResult(undefined);
+            setError("");
+            refresh((n) => n + 1);
+          }}
         >
-          Refresh vault
+          {error ? "Retry verification" : "Refresh vault"}
         </button>
       )}
       {example && (

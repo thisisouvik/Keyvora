@@ -243,7 +243,14 @@ export default function Recovery() {
       {labels[action]}
     </button>
   );
-  if (!local || example) return <Inspection example={example} local={local} />;
+  if (!local || example)
+    return (
+      <Inspection
+        key={example ? "example" : "lookup"}
+        example={example}
+        local={local}
+      />
+    );
   const available = vault?.owner === payer;
   return (
     <div className="enroll-card">

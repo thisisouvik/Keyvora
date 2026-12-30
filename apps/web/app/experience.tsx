@@ -9,6 +9,7 @@ import { retryNotice } from "./retry";
 import { Copy } from "./copy";
 import { Events } from "./events";
 import { LiveDrill } from "./live-drill";
+import { RecoveryChoices } from "./recovery-choices";
 import { AgentGuide, DeveloperDocs } from "./developers";
 
 type Role = "early" | "missing" | "late";
@@ -412,57 +413,51 @@ export default function Experience({
         )}
         {section === "how-it-works" && <Guide registry={contract} />}
         {section === "recovery-drill" && (
-          <section id="compare">
-            <small>Recorded recovery drill · Stellar testnet</small>
-            <h1 className="page-title">
-              Three accounts. <em>One cutoff.</em>
-            </h1>
-            <p>
-              Only the account sealed before ledger {num(drill.cutoff)}{" "}
-              qualified. The vault paid 1 test XLM and rejected the other two
-              claims in simulation.
-            </p>
-
-            <div className="drill-actions">
-              <a className="primary" href="#live">
-                Run a live drill ↓
-              </a>
-              <a className="link" href="/recovery#example">
-                Verify a paid vault ↗
-              </a>
-            </div>
-            <div className="scale" aria-hidden="true">
-              <span>Early · {num(drill.seals.early)}</span>
-              <span>Cutoff · {num(drill.cutoff)}</span>
-              <span>Late · {num(drill.seals.late)}</span>
-            </div>
-            {roles.map((role) => (
-              <a
-                key={role}
-                className="row"
-                data-outcome={role}
-                href={`#receipt/${role}`}
-              >
-                <strong>{titles[role]}</strong>
-                <div>
-                  <small>Seal ledger</small>
-                  {drill.seals[role] ? num(drill.seals[role]) : "None"}
-                </div>
-                <div>
-                  <small>Cutoff ledger</small>
-                  {num(drill.cutoff)}
-                </div>
-                <div>
-                  <small>
-                    {role === "early" ? "Confirmed" : "Simulation rejected"}
-                  </small>
-                  {outcomes[role]}
-                </div>
-                <span>View receipt ↗</span>
-              </a>
-            ))}
+          <>
+            <RecoveryChoices />
             <LiveDrill />
-          </section>
+            <section id="compare">
+              <small>Recorded recovery drill · Stellar testnet</small>
+              <h2 className="page-title">
+                Three accounts. <em>One cutoff.</em>
+              </h2>
+              <p>
+                In this separate recorded run, only the account sealed before
+                ledger {num(drill.cutoff)} qualified. The vault paid 1 test XLM
+                and rejected the other two claims in simulation.
+              </p>
+              <div className="scale" aria-hidden="true">
+                <span>Early · {num(drill.seals.early)}</span>
+                <span>Cutoff · {num(drill.cutoff)}</span>
+                <span>Late · {num(drill.seals.late)}</span>
+              </div>
+              {roles.map((role) => (
+                <a
+                  key={role}
+                  className="row"
+                  data-outcome={role}
+                  href={`#receipt/${role}`}
+                >
+                  <strong>{titles[role]}</strong>
+                  <div>
+                    <small>Seal ledger</small>
+                    {drill.seals[role] ? num(drill.seals[role]) : "None"}
+                  </div>
+                  <div>
+                    <small>Cutoff ledger</small>
+                    {num(drill.cutoff)}
+                  </div>
+                  <div>
+                    <small>
+                      {role === "early" ? "Confirmed" : "Simulation rejected"}
+                    </small>
+                    {outcomes[role]}
+                  </div>
+                  <span>View receipt ↗</span>
+                </a>
+              ))}
+            </section>
+          </>
         )}
         {section === "check-account" && (
           <section className="account-page" aria-label="Account lookup">

@@ -1,5 +1,5 @@
 .live-run {
-  scroll-margin-top: 110px;
+  scroll-margin-top: 16px;
   margin: 48px auto;
   padding: clamp(18px, 4vw, 48px);
   border: 1px solid var(--line);
@@ -435,25 +435,19 @@ h1 em {
   font-size: clamp(16px, 1.35vw, 21px);
   line-height: 1.43;
 }
-.hero-actions,
-.drill-actions {
+.hero-actions {
+  margin-top: 24px;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 24px;
 }
-.hero-actions,
-.drill-actions {
-  margin-top: 24px;
-}
-.hero-actions .link,
-.drill-actions .link {
+.hero-actions .link {
   min-height: 44px;
   font-size: 15px;
 }
-.hero-actions .primary,
-.drill-actions .primary {
+.hero-actions .primary {
   min-height: 48px;
   padding: 12px 22px;
 }

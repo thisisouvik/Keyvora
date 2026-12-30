@@ -64,7 +64,41 @@ for (const engine of [chromium, firefox]) {
     await audit("home");
     await page.locator(".hero-actions .primary").press("Enter");
     await page.waitForURL(base + "/recovery-drill");
-    await page.locator(".drill-actions a[href='#live']").waitFor();
+    const choices = page.locator(".drill-actions a");
+    assert.deepEqual(
+      await choices.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")),
+      ),
+      ["/recovery#example", "#live", "/dashboard"],
+    );
+    await audit("journeys");
+    const instructions = page.locator(".journey-links a[target='_blank']");
+    assert.equal(
+      await instructions.getAttribute("href"),
+      "https://github.com/thisisouvik/Keyvora/blob/main/docs/engineering/browser-enrollment.md#installed-wallet-walkthrough",
+    );
+    await page.locator(".journey-links a[href='#compare']").press("Enter");
+    await page.waitForURL(base + "/recovery-drill#compare");
+    await page.reload();
+    await page.locator("#compare h2").waitFor();
+    assert.equal(await page.locator("#compare .row").count(), 3);
+    await page.goBack();
+    await page.waitForURL(base + "/recovery-drill");
+    await page.locator(".drill-actions a[href='#live']").press("Enter");
+    await page.waitForURL(base + "/recovery-drill#live");
+    await page.reload();
+    await page.getByRole("radio", { name: "After freeze" }).check();
+    await page
+      .getByText("No payment is submitted.", { exact: false })
+      .waitFor();
+    assert.equal(await page.locator("#live li").count(), 0);
+    await page.goBack();
+    await page.waitForURL(base + "/recovery-drill");
+    await page.locator(".drill-actions a[href='/dashboard']").click();
+    await page.waitForURL(base + "/dashboard");
+    await page.getByRole("button", { name: "Choose a wallet" }).waitFor();
+    await page.goBack();
+    await page.waitForURL(base + "/recovery-drill");
     await page
       .locator(".drill-actions a[href='/recovery#example']")
       .press("Enter");
@@ -81,13 +115,37 @@ for (const engine of [chromium, firefox]) {
     );
     assert.equal(await page.locator(".enroll-card input").count(), 0);
     await audit("payout");
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Refresh vault" }).click();
+    await page
+      .getByRole("heading", { name: "Verification unavailable" })
+      .waitFor();
+    assert.equal(
+      await page.locator(".enroll-card dd, .enroll-card a[target]").count(),
+      0,
+    );
+    await context.setOffline(false);
+    await page.getByRole("button", { name: "Retry verification" }).click();
+    await page.getByText("Live vault state · Paid").waitFor();
     await page.locator("a[href='/dashboard#example']").click();
-    await page.getByText("Public account · Wallet disconnected").waitFor();
+    await page.getByText("Public example · Read only").waitFor();
+    await page.reload();
+    await page.getByText("Public example · Read only").waitFor();
     assert.equal(
       await page.locator(".dash-account code").innerText(),
       vaultOwner,
     );
     await page.getByText("Live testnet · Ledger", { exact: false }).waitFor();
+    assert.equal(
+      await page.locator("a[href^='/enroll'], a[href='/recovery']").count(),
+      0,
+    );
+    await page.locator(".dash-actions a[href='/dashboard']").click();
+    await page.getByRole("button", { name: "Choose a wallet" }).waitFor();
+    await page.goBack();
+    await page.getByText("Public example · Read only").waitFor();
+    await page.goto(base + "/dashboard#overview");
+    await page.getByRole("button", { name: "Choose a wallet" }).waitFor();
     if (!local) {
       await page.goto(base + "/enroll");
       await page

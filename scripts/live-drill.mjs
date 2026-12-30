@@ -15,7 +15,7 @@ try {
     page.on("requestfailed", (r) =>
       console.error(new URL(r.url()).hostname, r.failure()?.errorText),
     );
-    await page.goto(new URL("/recovery-drill", url).href);
+    await page.goto(new URL("/recovery-drill#live", url).href);
     const box = page.locator("#live");
     await box
       .getByRole("radio")
@@ -36,7 +36,26 @@ try {
         { timeout: 180000 },
       );
     }
-    console.log(await box.locator("ol").innerText());
+    const log = await box.locator("ol").innerText();
+    console.log(log);
+    const cutoff = Number(log.match(/Cutoff ledger (\d+)/)?.[1]);
+    const seal = Number(log.match(/Sealed at ledger (\d+)/)?.[1]);
+    assert(cutoff > 0);
+    assert(
+      mode === "missing"
+        ? Number.isNaN(seal)
+        : mode === "early"
+          ? seal < cutoff
+          : seal > cutoff,
+    );
+    assert.equal(
+      await box.getByRole("link", { name: /Claim/ }).count(),
+      mode === "early" ? 1 : 0,
+    );
+    if (mode !== "early") {
+      assert.match(log, /Simulation rejected at ledger \d+/);
+      assert.match(log, /No claim submitted.*recipient balance is unchanged/);
+    }
     if (mode === "early")
       console.log(
         await box

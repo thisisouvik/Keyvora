@@ -42,11 +42,13 @@ function Registry({
   address,
   contract,
   walletName,
+  example,
 }: {
   view: View;
   address: string;
   contract: string;
   walletName?: string;
+  example: boolean;
 }) {
   const [local, setLocal] = useState(false);
   useEffect(() => {
@@ -138,7 +140,17 @@ function Registry({
         </section>
         <section className="dash-next">
           <small>Next action</small>
-          {live ? (
+          {example ? (
+            <>
+              <p>
+                This is the public owner of the recorded payout. Personal
+                actions are off in this view.
+              </p>
+              <a className="link" href="/recovery#example">
+                Verify the recorded payout →
+              </a>
+            </>
+          ) : live ? (
             <>
               {seal ? (
                 <p>
@@ -207,7 +219,7 @@ function Registry({
             <small>ML-DSA-65 commitment</small>
             <code>{record.commitment}</code>
             <CopyValue label="Copy commitment" value={record.commitment} />
-            {seal && walletName === "Varial" && local && (
+            {!example && seal && walletName === "Varial" && local && (
               <a className="link" href="/recovery">
                 Open recovery vault →
               </a>
@@ -247,7 +259,8 @@ export default function Dashboard({ contract }: { contract: string }) {
   const connect = useRef<HTMLButtonElement>(null);
   const [wallet, setWallet] = useState<WalletState>();
   const [publicAddress, setPublicAddress] = useState("");
-  const address = wallet?.address || publicAddress;
+  const [example, setExample] = useState(false);
+  const address = example ? vaultOwner : wallet?.address || publicAddress;
   const [view, setView] = useState<View>("Overview");
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -268,14 +281,24 @@ export default function Dashboard({ contract }: { contract: string }) {
   }
 
   useEffect(() => {
-    if (!wallet?.address && location.hash === "#example")
-      setPublicAddress(vaultOwner);
-    if (wallet?.address) {
-      setPublicAddress("");
+    function syncExample() {
+      setExample(location.hash === "#example");
       setView("Overview");
       setMenu(false);
     }
-  }, [wallet?.address]);
+    syncExample();
+    window.addEventListener("hashchange", syncExample);
+    return () => window.removeEventListener("hashchange", syncExample);
+  }, []);
+
+  useEffect(() => {
+    if (wallet?.address) {
+      setPublicAddress("");
+      if (example) return;
+      setView("Overview");
+      setMenu(false);
+    }
+  }, [wallet?.address, example]);
 
   return (
     <div className="workspace">
@@ -328,7 +351,7 @@ export default function Dashboard({ contract }: { contract: string }) {
             ))}
           </div>
           <div className="sidebar-group">
-            <a href="/recovery">
+            <a href={example ? "/recovery#example" : "/recovery"}>
               Recovery vault <span aria-hidden="true">↗</span>
             </a>
             <a href="/recovery-drill#live">
@@ -368,9 +391,11 @@ export default function Dashboard({ contract }: { contract: string }) {
             <div className="dash-account">
               <div>
                 <h2>
-                  {wallet?.address
-                    ? `Connected via ${wallet.walletName}`
-                    : "Public account · Wallet disconnected"}
+                  {example
+                    ? "Public example · Read only"
+                    : wallet?.address
+                      ? `Connected via ${wallet.walletName}`
+                      : "Public account · Wallet disconnected"}
                 </h2>
                 <code>{address}</code>
               </div>
@@ -384,26 +409,38 @@ export default function Dashboard({ contract }: { contract: string }) {
                 >
                   Stellar Expert ↗
                 </a>
-                {!wallet?.address && (
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={() => {
-                      setPublicAddress("");
-                      navigate("Overview");
-                    }}
-                  >
-                    Change account
-                  </button>
+                {example ? (
+                  <a className="link" href="/dashboard">
+                    {wallet?.address
+                      ? "Return to my wallet"
+                      : "Open my dashboard"}{" "}
+                    →
+                  </a>
+                ) : (
+                  !wallet?.address && (
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        setPublicAddress("");
+                        navigate("Overview");
+                      }}
+                    >
+                      Change account
+                    </button>
+                  )
                 )}
               </div>
             </div>
             <Registry
               view={current}
-              key={address}
+              key={example ? "example" : address}
               address={address}
               contract={contract}
-              walletName={wallet?.address ? wallet.walletName : undefined}
+              example={example}
+              walletName={
+                !example && wallet?.address ? wallet.walletName : undefined
+              }
             />
           </>
         ) : (

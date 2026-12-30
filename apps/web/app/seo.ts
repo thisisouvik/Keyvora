@@ -15,7 +15,7 @@ const descriptions = {
   "how-it-works":
     "Follow a Stellar testnet deposit through backup registration, a vault freeze and a payout. See when a signed claim qualifies and why a vault can reject it.",
   "recovery-drill":
-    "Deploy a disposable Stellar testnet vault, freeze deposits and test a 1 XLM claim with an early, late or missing seal.",
+    "Verify a recorded payout, try a disposable Stellar testnet vault or inspect your own account. Compare an early, late or missing seal.",
   developers:
     "Integrate Keyvora on Stellar testnet with the TypeScript SDK, HTTP API, CLI monitor and MCP server.",
   faq: "Understand Keyvora testnet enrollment, backup loss, proof timing, registry receipts and the limits of vault recovery.",

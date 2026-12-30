@@ -6,6 +6,7 @@ import {
   Keypair,
   nativeToScVal,
   Operation,
+  rpc,
   scValToNative,
   TransactionBuilder,
   xdr,
@@ -68,10 +69,16 @@ export async function* rehearse(
             .build()
         : await client.prepare(owner, op);
       tx.sign(operator);
-      note(label, hex(tx.hash()));
-      const confirmed = await client.submit(tx);
+      const confirmed = await client.submit(tx).catch((error) => {
+        note(`${label} · confirmation unavailable`, hex(tx.hash()));
+        throw error;
+      });
       const result = await server.getTransaction(confirmed.hash);
       requireState(result.status === "SUCCESS");
+      note(
+        `${label} · confirmed at ledger ${confirmed.ledger}`,
+        confirmed.hash,
+      );
       return result.returnValue && scValToNative(result.returnValue);
     }
     await submit(
@@ -93,7 +100,7 @@ export async function* rehearse(
           hex(wasmHash),
     );
     const vault = new Contract(id);
-    async function read(op: xdr.Operation) {
+    async function simulate(op: xdr.Operation) {
       const tx = new TransactionBuilder(await server.getAccount(owner), {
         fee: "1000",
         networkPassphrase: network.passphrase,
@@ -101,7 +108,10 @@ export async function* rehearse(
         .addOperation(op)
         .setTimeout(120)
         .build();
-      const sim = await server.simulateTransaction(tx);
+      return server.simulateTransaction(tx);
+    }
+    async function read(op: xdr.Operation) {
+      const sim = await simulate(op);
       requireState("result" in sim && sim.result);
       return scValToNative(sim.result.retval);
     }
@@ -175,34 +185,33 @@ export async function* rehearse(
       nativeToScVal(keys.publicKey),
       nativeToScVal(proof),
     );
-    const balance = () =>
-      read(new Contract(asset).call("balance", addr(target)));
-    const before = await balance();
+    const balance = (account: string) =>
+      read(new Contract(asset).call("balance", addr(account)));
+    const before = await balance(target);
+    requireState(typeof before === "bigint" && (await balance(id)) === amount);
     if (mode !== "early") {
-      let denied = false;
-      try {
-        await client.prepare(owner, claim);
-      } catch (error) {
-        denied =
-          error instanceof Error &&
-          (mode === "late" ? /Contract, #7\b/ : /Contract, #6\b/).test(
-            error.message,
-          );
-      }
-      requireState(denied && (await balance()) === before);
+      const simulation = await simulate(claim);
+      const expected = mode === "late" ? /Contract, #7\b/ : /Contract, #6\b/;
+      requireState(
+        rpc.Api.isSimulationError(simulation) &&
+          expected.test(simulation.error.split("\n")[0]) &&
+          Number.isSafeInteger(simulation.latestLedger) &&
+          simulation.latestLedger >= cutoff &&
+          (await balance(target)) === before &&
+          (await balance(id)) === amount,
+      );
+      const reason = mode === "late" ? "seal too late" : "no seal";
       note(
-        mode === "late"
-          ? "Denied in simulation · seal too late"
-          : "Denied in simulation · no seal",
+        `Simulation rejected at ledger ${simulation.latestLedger} · ${reason}. No claim submitted. The vault still holds 1 test XLM and the recipient balance is unchanged.`,
       );
     } else {
       await submit("Claim", claim);
-      const after = await balance();
+      const after = await balance(target);
       const paid = await read(vault.call("get", u64(position)));
       requireState(
         typeof after === "bigint" &&
-          typeof before === "bigint" &&
           after - before === amount &&
+          (await balance(id)) === 0n &&
           paid.paid_to === target,
       );
       note("Verified · 1 test XLM paid to " + target);
