@@ -6,6 +6,7 @@ COPY LICENSE NOTICE ./
 FROM base AS manifests
 RUN npm install -g npm@11.17.0 --no-audit --no-fund
 COPY package.json package-lock.json ./
+COPY tools/disabled-hot-wallet/package.json tools/disabled-hot-wallet/
 COPY apps/web/package.json apps/web/
 COPY apps/cli/package.json apps/cli/
 COPY apps/mcp/package.json apps/mcp/

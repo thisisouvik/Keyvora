@@ -52,6 +52,12 @@
     },
     "@reown/appkit-wallet": {
       "zod": "4.6.7"
+    },
+    "@creit.tech/stellar-wallets-kit": {
+      "@hot-wallet/sdk": "$@hot-wallet/sdk"
     }
+  },
+  "dependencies": {
+    "@hot-wallet/sdk": "file:tools/disabled-hot-wallet"
   }
 }

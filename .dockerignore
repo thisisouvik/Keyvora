@@ -3,6 +3,7 @@
 !LICENSE
 !NOTICE
 !package-lock.json
+!tools/disabled-hot-wallet/package.json
 !apps/cli/package.json
 !apps/mcp/package.json
 !apps/mcp/server.mjs

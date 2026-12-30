@@ -24,6 +24,8 @@ jobs:
           package-manager-cache: false
       - run: npm install --global npm@11.17.0
       - run: npm ci --no-fund --no-audit
+      - name: Audit direct and transitive npm dependencies
+        run: npm audit --audit-level=low
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

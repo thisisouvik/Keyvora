@@ -1,0 +1,7 @@
+{
+  "name": "@keyvora/disabled-hot-wallet",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Block the unused HOT adapter. No entry points are exported. Review upstream dependencies before enabling it.",
+  "exports": {}
+}
