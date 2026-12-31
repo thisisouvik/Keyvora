@@ -55,7 +55,7 @@ async function profile(request: Request) {
     const body = await request.json().catch(() => null);
     if (!body) return fail(400, "invalid");
     const { action, password, code } = body;
-    if (action === "wallet") {
+    if (action === "wallet" || action === "delete") {
       const { data, error } = await auth.getSession({
         query: { disableCookieCache: "true" },
       });
@@ -78,7 +78,12 @@ async function profile(request: Request) {
         body: JSON.stringify({
           owner: data.user.id,
           session: data.session.id,
-          action: body.operation,
+          action:
+            action === "delete"
+              ? "delete"
+              : body.operation === "delete"
+                ? null
+                : body.operation,
           address: body.address,
           signed: body.signed,
         }),
@@ -90,25 +95,14 @@ async function profile(request: Request) {
               LINKS: { fetch: typeof fetch };
             }
           ).LINKS.fetch("https://links.internal/", options);
-      return reply(upstream.status, await upstream.json());
-    }
-    if (action === "delete") {
-      if (typeof password !== "string" || !password || password.length > 128)
-        return fail(400, "invalid");
-      const { data } = await auth.getSession({
-        query: { disableCookieCache: "true" },
-      });
-      if (!data?.user) return fail(401, "signed_out");
-      const result = await auth.deleteUser({ password });
-      if (result.error) {
-        return fail(400, "deletion");
+      if (action === "delete" && upstream.status === 202) {
+        const signedOut = await auth
+          .signOut()
+          .then((result) => !result.error)
+          .catch(() => false);
+        return reply(202, { pending: true, signedOut });
       }
-      const session = await auth.getSession({
-        query: { disableCookieCache: "true" },
-      });
-      return session.error || session.data?.user
-        ? fail(409, "deletion")
-        : reply(200, { ok: true });
+      return reply(upstream.status, await upstream.json());
     }
     if (action === "logout") {
       const result = await auth.signOut();

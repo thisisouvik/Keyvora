@@ -37,6 +37,18 @@ export function createLinks(url, domain, serverKey, ttl = 180) {
       ]);
       return results.at(-1);
     };
+    if (action === "delete") {
+      await scoped(
+        sql`insert into keyvora_private.deletion_requests(owner) values(${owner}) on conflict do nothing`,
+        sql`delete from keyvora_private.challenges`,
+        sql`delete from keyvora_private.links`,
+      );
+      return reply(202, { pending: true });
+    }
+    const pending = await scoped(
+      sql`select requested_at from keyvora_private.deletion_requests`,
+    );
+    if (pending.length) return reply(409, { pending: true });
     if (action === "list") {
       const links = await scoped(
         sql`select address,verified_at from keyvora_private.links order by verified_at desc`,
@@ -77,7 +89,7 @@ export function createLinks(url, domain, serverKey, ttl = 180) {
       );
       await scoped(
         sql`delete from keyvora_private.challenges where session_id=${session}`,
-        sql`insert into keyvora_private.challenges(owner,session_id,address,digest,expires) values(${owner},${session},${address},${tx.hash().toString("hex")},to_timestamp(${tx.timeBounds.maxTime}))`,
+        sql`insert into keyvora_private.challenges(owner,session_id,address,digest,expires) select ${owner},${session},${address},${tx.hash().toString("hex")},to_timestamp(${tx.timeBounds.maxTime}) where not exists(select 1 from keyvora_private.deletion_requests)`,
       );
       return reply(200, { challenge, signer });
     }

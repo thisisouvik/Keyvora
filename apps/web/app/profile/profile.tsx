@@ -366,16 +366,22 @@ export default function Profile() {
       {user && <WalletLinks key={user.email} />}
       {user && !verifying && (
         <details>
-          <summary>Delete profile</summary>
+          <summary>Account deletion</summary>
           <p>
-            This permanently removes your profile and linked addresses. Your
-            Stellar deposits stay on-chain.
+            Your links and alerts will be removed immediately. An administrator
+            will finish deleting your account. Your Stellar deposits stay
+            on-chain.
           </p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
               const form = e.currentTarget;
-              const password = new FormData(form).get("password");
+              if (
+                !window.confirm(
+                  "Remove links and alerts and request permanent account deletion?",
+                )
+              )
+                return;
               form.reset();
               setBusy(true);
               say("");
@@ -383,31 +389,32 @@ export default function Profile() {
                 const response = await fetch("/api/profile", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ action: "delete", password }),
+                  body: JSON.stringify({ action: "delete" }),
                 });
                 if (!response.ok) throw Error();
                 channelRef.current?.postMessage("changed");
-                location.reload();
+                const result = await response.json();
+                if (result.pending) {
+                  if (result.signedOut) setUser(null);
+                  setMode("login");
+                  setEmail("");
+                  setReady(true);
+                  say(
+                    result.signedOut
+                      ? "Deletion requested. You are signed out."
+                      : "Deletion requested. Sign out again to end your session.",
+                  );
+                }
               } catch {
                 say(
-                  "Deletion could not be confirmed. Check your password or contact the administrator.",
+                  "Could not confirm your request. Refresh and check your profile.",
                 );
                 setBusy(false);
               }
             }}
           >
-            <label>
-              Current password
-              <input
-                required
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                maxLength={128}
-              />
-            </label>
             <button disabled={busy} type="submit" className="secondary">
-              Permanently delete my profile
+              Request account deletion
             </button>
           </form>
         </details>
@@ -436,7 +443,7 @@ export default function Profile() {
               : working[pending]
           : user
             ? ""
-            : user ? "" : message}
+            : message}
       </p>
       {!ready && !busy && (
         <button

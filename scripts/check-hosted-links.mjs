@@ -111,7 +111,10 @@ try {
     return tx.toXDR();
   };
   stage = "email delivery";
-  if (process.argv.includes("--diagnose")&&!process.argv.includes("--check-ui"))
+  if (
+    process.argv.includes("--diagnose") &&
+    !process.argv.includes("--check-ui")
+  )
     await call(a, { action: "send", email: users[0].email });
   if (process.argv.includes("--diagnose")) {
     console.log("Email request accepted");
@@ -139,9 +142,9 @@ try {
     assert.equal((await link(a, "list")).links.length, 0);
     console.log("Hosted link, reload and unlink passed");
     stage = "deletion";
-    await call(a, { action: "delete", password: users[0].password });
+    await call(a, { action: "delete" }, 202);
     assert.equal((await a.request.get(url)).status(), 401);
-    console.log("Deletion confirmed");
+    console.log("Deletion requested and session revoked");
   }
 } catch (e) {
   console.log("Failed", stage, e.name);

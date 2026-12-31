@@ -11,6 +11,10 @@ async function request(operation: string, address?: string, signed?: string) {
     body: JSON.stringify({ action: "wallet", operation, address, signed }),
     signal: AbortSignal.timeout(23000),
   });
+  if (response.status === 409 && (await response.clone().json()).pending)
+    throw Error(
+      "Deletion requested. An administrator will finish removing this profile.",
+    );
   if (!response.ok)
     throw Error(
       response.status === 422
@@ -44,7 +48,7 @@ export default function WalletLinks() {
     )
       return;
     enable(true);
-    refresh().catch(() => say("Couldn’t load linked wallets."));
+    refresh().catch((error) => say(error.message));
     const reset = () => {
       if (document.visibilityState === "visible") location.reload();
     };
