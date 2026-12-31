@@ -449,6 +449,11 @@ export default function Dashboard({ contract }: { contract: string }) {
             ))}
           </div>
           <div className="sidebar-group">
+            {!example && (
+              <a href="/profile">
+                Email account <span aria-hidden="true">↗</span>
+              </a>
+            )}
             <a href={example ? "/recovery#example" : "/recovery"}>
               Recovery vault <span aria-hidden="true">↗</span>
             </a>

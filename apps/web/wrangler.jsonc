@@ -1,36 +1,59 @@
 {
   "name": "keyvora-preview",
-  "vars": { "VAULT_DISCOVERY": "enabled" },
+  "vars": {
+    "VAULT_DISCOVERY": "enabled",
+    "KEYVORA_AUTH_ORIGIN": "https://keyvora-preview.souvikmandals10.workers.dev"
+  },
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-27",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "workers_dev": true,
   "preview_urls": false,
   "observability": {
     "enabled": true,
-    "logs": { "enabled": true, "invocation_logs": false },
-    "traces": { "enabled": false }
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
   },
   "ratelimits": [
     {
       "name": "READ_LIMIT",
       "namespace_id": "91001",
-      "simple": { "limit": 60, "period": 60 }
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
     },
     {
       "name": "VAULT_LIMIT",
       "namespace_id": "91002",
-      "simple": { "limit": 12, "period": 60 }
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
     },
     {
       "name": "HEALTH_LIMIT",
       "namespace_id": "91003",
-      "simple": { "limit": 30, "period": 60 }
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
     },
     {
       "name": "INVALID_LIMIT",
       "namespace_id": "91004",
-      "simple": { "limit": 30, "period": 60 }
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
     }
   ],
   "assets": {

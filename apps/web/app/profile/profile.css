@@ -1,0 +1,232 @@
+.profile-shell {
+  background: #090909;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  padding: 14px;
+}
+.profile-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: grayscale(1) sepia(1) saturate(3.2) hue-rotate(3deg);
+  background:
+    linear-gradient(
+      180deg,
+      #05050480,
+      transparent 32%,
+      #05050529 50%,
+      #050504f5 100%
+    ),
+    url(/dawn.webp) center / cover;
+}
+.profile-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: clamp(28px, 4vw, 78px);
+}
+.profile-art h2 {
+  font: 400 clamp(54px, 6vw, 110px) / 0.95 var(--editorial);
+  margin: 0 0 24px;
+  letter-spacing: -0.035em;
+}
+.profile-art p {
+  max-width: 35ch;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #f5f1e4;
+}
+.profile-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 84px 26px 36px;
+}
+.profile-content section {
+  width: min(100%, 420px);
+  min-width: 0;
+  text-align: left;
+}
+.profile-back {
+  position: absolute;
+  top: 20px;
+  right: clamp(22px, 4vw, 64px);
+  font-size: 14px;
+  gap: 9px;
+  color: var(--muted);
+}
+.profile-back span {
+  font-size: 20px;
+}
+.profile-content h1 {
+  font: 550 clamp(32px, 3.5vw, 52px) / 1.12 var(--sans);
+  letter-spacing: -0.055em;
+  margin-bottom: 10px;
+}
+.profile-content p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.profile-content form {
+  margin-top: 26px;
+}
+.profile-content button,
+.profile-content a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-content button:not(.primary),
+.profile-content .secondary {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+.profile-content label {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+.profile-content form > label + label,
+.profile-content #pass-help + label {
+  margin-top: 18px;
+}
+.profile-content .pass-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 -7px;
+}
+.profile-content input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: 16px var(--sans);
+  border-radius: 11px;
+  padding: 13px 15px;
+  background: #131313;
+  color: var(--paper);
+  border: 1px solid #464641;
+  margin-top: 8px;
+  transition: border-color 0.16s ease;
+}
+.profile-content input::placeholder {
+  color: #96968e;
+}
+.profile-content input:focus {
+  border-color: var(--accent);
+}
+.profile-content #pass-help {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.profile-content .primary,
+.profile-content .secondary {
+  width: 100%;
+}
+.profile-content .primary {
+  margin-top: 24px;
+  min-height: 50px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.profile-content .profile-switch {
+  text-align: center;
+  margin-top: 12px;
+}
+.profile-content .profile-switch button {
+  margin-left: 4px;
+}
+.profile-content .identity {
+  padding: 24px 0;
+  overflow-wrap: anywhere;
+}
+.profile-content .identity strong {
+  font-size: 24px;
+}
+.profile-content .identity span {
+  display: block;
+  margin-top: 10px;
+  color: var(--accent);
+}
+.profile-shell :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.profile-content [role="status"]:not(:empty) {
+  margin-top: 16px;
+  color: #ffe38b;
+}
+.profile-content button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+@media (max-width: 800px) {
+  .profile-shell {
+    display: block;
+    padding: 0;
+  }
+  .profile-art {
+    padding: 24px;
+    border-radius: 0;
+  }
+  .profile-art::before {
+    background-position: center 42%;
+    background-image: linear-gradient(#07070577, #090909), url(/dawn.webp);
+  }
+  .profile-art > div {
+    display: none;
+  }
+  .profile-content {
+    padding: 22px 22px 36px;
+    position: static;
+  }
+  .profile-back {
+    z-index: 1;
+    top: 20px;
+    right: 20px;
+  }
+  .profile-content section:after {
+    content: "Email sign-in never authorizes wallet transactions.";
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .profile-art {
+    padding: 22px 16px;
+  }
+  .profile-back {
+    right: 15px;
+    font-size: 13px;
+  }
+  .profile-content {
+    padding-inline: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-content input {
+    transition: none;
+  }
+}
