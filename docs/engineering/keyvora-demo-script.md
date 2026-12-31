@@ -2,7 +2,11 @@
 
 [Engineering](README.md) · [Wallet checks](browser-enrollment.md) · [Recovery steps](manual-testing.md)
 
-Record a new disposable Stellar testnet session in the local build with an installed Varial wallet. The existing review video shows public inspection only. Keep the network and local build label in frame. Hide passwords, backups, file paths, notifications and wallet secrets. Record only safe transaction summaries and confirmed results. Mark time cuts. Replace every ledger and transaction reference with evidence from this run.
+The [published demo](https://youtu.be/Iqd21uXSAc0) follows a disposable browser drill. Its [transaction evidence](../../README.md#follow-the-1-test-xlm-in-the-video) and [sequence diagram](../architecture/06-architecture.md#what-moves-on-stellar) cover the same payout.
+
+## Separate installed-wallet rehearsal
+
+Record a new disposable Stellar testnet session in the local build with an installed Varial wallet. Keep the network and local build label in frame. Hide passwords, backups, file paths, notifications and wallet secrets. Record only safe transaction summaries and confirmed results. Mark time cuts. Replace every ledger and transaction reference with evidence from this run.
 
 | Time | Screen and action | Narration |
 | --- | --- | --- |
