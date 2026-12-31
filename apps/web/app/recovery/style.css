@@ -1,4 +1,185 @@
-﻿.recovery h1 {
+﻿.enroll.recovery {
+  max-width: 1160px;
+  padding: 108px clamp(18px, 4vw, 48px) 44px;
+  gap: clamp(24px, 5vw, 72px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  background: radial-gradient(ellipse at 12% 22%, #3c321133, transparent 58%);
+}
+.recovery .vault-intro {
+  min-width: 0;
+  padding-top: 16px;
+}
+.recovery .vault-intro p {
+  font-size: 16px;
+}
+.recovery .vault-intro details {
+  color: var(--muted);
+  margin-block: 10px;
+}
+.recovery .vault-intro summary {
+  cursor: pointer;
+  color: var(--paper);
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.recovery .vault-summary {
+  display: none;
+}
+.recovery:has(.vault-workspace[data-open="true"]) {
+  display: block;
+  max-width: 1200px;
+}
+.recovery:has(.vault-workspace[data-open="true"]) .vault-intro {
+  display: none;
+}
+.recovery .vault-workspace[data-open="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  row-gap: 0;
+  grid-template-rows: auto 1fr;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.recovery .vault-workspace[data-open="true"] .vault-summary {
+  display: block;
+  min-width: 0;
+  padding-top: 12px;
+}
+.recovery .vault-summary h1 {
+  font-size: clamp(32px, 3vw, 46px);
+  margin: 12px 0 24px;
+}
+.recovery .vault-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.recovery .vault-summary .vault-state h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.recovery .vault-state strong {
+  font-size: 21px;
+  color: var(--accent);
+  font-weight: 540;
+}
+.recovery .vault-summary dl {
+  margin: 14px 0;
+  padding: 16px 0;
+  gap: 12px;
+}
+.recovery .vault-summary .vault-qualified {
+  color: #92dfbd;
+  font-size: 14px;
+}
+.recovery .vault-summary .vault-contract {
+  margin: 18px 0 2px;
+}
+.recovery .vault-summary code {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.recovery .vault-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.recovery .vault-actions .link {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+}
+.recovery .vault-identifiers {
+  margin: 8px 0 0;
+}
+.recovery .vault-identifiers summary {
+  color: var(--muted);
+  padding: 12px 0;
+}
+.recovery .vault-operation {
+  min-width: 0;
+}
+.recovery .vault-workspace[data-open="true"] .vault-operation {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: clamp(20px, 2.6vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--ink);
+}
+.recovery .vault-operation form {
+  border-top: 0;
+  margin: 0;
+  padding: 0;
+}
+.recovery .vault-operation form h2 {
+  font-size: clamp(24px, 2.1vw, 30px);
+  margin-bottom: 10px;
+}
+.recovery .vault-operation form p {
+  font-size: 14px;
+  margin: 8px 0 18px;
+  line-height: 1.5;
+}
+.recovery .vault-operation form label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--paper);
+  margin: 14px 0;
+}
+.recovery .vault-operation input:not([type="checkbox"]) {
+  font: 16px var(--sans);
+  min-height: 48px;
+  padding: 11px 14px;
+  border-color: #66665f;
+  background: #090908;
+}
+.recovery input[type="file"] {
+  cursor: pointer;
+  max-width: 100%;
+  font-size: 14px;
+}
+.recovery .vault-operation input[type="file"]::file-selector-button {
+  border: 0;
+  background: #2b2b26;
+  color: var(--paper);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.recovery .vault-operation form .primary {
+  width: 100%;
+  border-radius: 11px;
+  min-height: 48px;
+}
+.recovery .vault-operation fieldset > .link,
+.recovery .vault-operation > .link {
+  margin-block: 6px 0;
+}
+.recovery .vault-operation output:empty {
+  display: none;
+}
+.recovery .vault-operation output:not(:empty) {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: #ffda320a;
+}
+.recovery .vault-operation code {
+  word-break: break-all;
+  font-size: 13px;
+}
+.recovery h1 {
   font-size: clamp(40px, 5vw, 68px);
 }
 .recovery ol {
@@ -51,6 +232,68 @@
 }
 .recovery .enroll-card summary {
   cursor: pointer;
+}
+@media (max-width: 840px) {
+  .enroll.recovery,
+  .recovery .vault-workspace[data-open="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    padding-top: 86px;
+    gap: 16px;
+  }
+  .recovery .vault-workspace[data-open="true"] {
+    padding-top: 0;
+    gap: 10px;
+  }
+  .recovery .vault-intro {
+    padding-top: 0;
+  }
+  .recovery .vault-intro h1 {
+    font-size: 38px;
+  }
+  .recovery .vault-intro p {
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  .recovery .vault-intro .link {
+    margin: 0;
+  }
+  .recovery .vault-summary h1 {
+    font-size: 26px;
+    margin: 4px 0 8px;
+  }
+  .recovery .vault-workspace[data-open="true"] .vault-summary {
+    padding-top: 0;
+  }
+  .recovery .vault-state {
+    padding-top: 6px;
+  }
+  .recovery .vault-summary .vault-state h2,
+  .recovery .vault-state strong {
+    font-size: 18px;
+  }
+  .recovery .vault-operation form {
+    gap: 10px;
+  }
+  .recovery .vault-operation output:not(:empty) {
+    padding-block: 6px;
+    margin-bottom: 8px;
+  }
+  .recovery .vault-summary dl {
+    padding: 10px 0;
+    margin: 10px 0;
+  }
+  .recovery .vault-summary .vault-contract {
+    margin-top: 10px;
+  }
+  .recovery .vault-workspace[data-open="true"] .vault-operation {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 16px;
+  }
+  .recovery .vault-intro:has(+ #example) {
+    display: none;
+  }
 }
 @media (max-width: 760px) {
   .recovery #example {

@@ -16,31 +16,34 @@ export default function Page() {
         </a>
       </header>
       <main className="enroll recovery">
-        <section>
-          <small>Stellar testnet · Vault inspection</small>
+        <section className="vault-intro">
+          <small>Stellar testnet</small>
           <h1>Recovery vault</h1>
           <p>
-            Check a vault on Stellar or inspect the example payout. Signing
-            requires a local session with a disposable Varial account and a
-            sealed backup.
+            Inspect a vault by its owner and contract address. To manage a
+            deposit, use Varial in a local session with a sealed backup.
           </p>
           <a className="link" href="#example">
             Verify a paid vault ↗
           </a>
-          <ol>
-            <li>Deploy a vault and deposit test XLM.</li>
-            <li>
-              Withdraw before freezing, or freeze permanently to test recovery.
-            </li>
-            <li>
-              Choose a funded destination and use the original backup to prove
-              your claim.
-            </li>
-          </ol>
-          <p>
-            Only the vault deposit is covered. The wallet pays fees for each
-            transaction. Keep the vault address to reopen it later.
-          </p>
+          <details>
+            <summary>How recovery works</summary>
+            <ol>
+              <li>Deploy a vault and deposit test XLM.</li>
+              <li>
+                Withdraw before freezing, or freeze permanently to test
+                recovery.
+              </li>
+              <li>
+                Choose a funded destination and use the original backup to prove
+                your claim.
+              </li>
+            </ol>
+            <p>
+              Save the contract address to reopen the vault. The connected
+              wallet pays each transaction fee.
+            </p>
+          </details>
           <a className="link" href="/recovery-drill#live">
             Try the disposable drill without a wallet →
           </a>

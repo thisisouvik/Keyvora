@@ -24,11 +24,16 @@ export function Events({
   contract,
   head,
   dashboard = false,
+  milestones,
 }: {
   address: string;
   contract: string;
   head?: number;
   dashboard?: boolean;
+  milestones?: {
+    bound: { ledger: number; time: string };
+    sealed: { ledger: number; time: string } | null;
+  };
 }) {
   const [page, setPage] = useState<Page | null>(null);
   const [cursors, setCursors] = useState([""]);
@@ -94,9 +99,34 @@ export function Events({
         {failed
           ? failed
           : page
-            ? `${dashboard ? "Neon index" : "Indexed history"} · Page ${cursors.length} · ${page.events.length} events`
+            ? `${dashboard ? "Indexed through ledger " + format(page.indexedThrough) : "Indexed history"} · Page ${cursors.length}`
             : "Loading indexed events…"}
       </output>
+      {failed && dashboard && milestones && (
+        <div className="registry-fallback">
+          <p>
+            Current record from Stellar. Transaction links require indexed
+            history.
+          </p>
+          {(
+            [
+              ["Proof sealed", milestones.sealed],
+              ["Key bound", milestones.bound],
+            ] as const
+          ).map(
+            ([label, stamp]) =>
+              stamp && (
+                <div className="registry-milestone" key={label}>
+                  <strong>{label}</strong>
+                  <span>Ledger {format(stamp.ledger)}</span>
+                  <time>
+                    {new Date(Number(stamp.time) * 1000).toUTCString()}
+                  </time>
+                </div>
+              ),
+          )}
+        </div>
+      )}
       {failed && (
         <button
           className="link"
@@ -108,10 +138,13 @@ export function Events({
       )}
       {page && (
         <>
-          <p>
-            Through ledger {format(page.indexedThrough)}
-            {page.lastImport && ` · ${new Date(page.lastImport).toUTCString()}`}
-          </p>
+          {!dashboard && (
+            <p>
+              Through ledger {format(page.indexedThrough)}
+              {page.lastImport &&
+                ` · ${new Date(page.lastImport).toUTCString()}`}
+            </p>
+          )}
           {(page.gap || !head || head - page.indexedThrough > 60) && (
             <p className="warn">History may be incomplete or out of date.</p>
           )}
@@ -127,7 +160,12 @@ export function Events({
                     <span>Revision {e.revision}</span>
                     <span>Ledger {format(e.ledger)}</span>
                     <time>
-                      {new Date(e.closedAt).toISOString().slice(0, 10)}
+                      {new Date(e.closedAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}
                     </time>
                   </span>
                 ) : (

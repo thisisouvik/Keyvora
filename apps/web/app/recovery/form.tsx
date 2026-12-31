@@ -256,46 +256,83 @@ export default function Recovery() {
     );
   const available = vault?.owner === payer;
   return (
-    <div className="enroll-card">
-      <>
-        {payer && (
+    <div className="enroll-card vault-workspace" data-open={!!vault}>
+      <section className="vault-summary" aria-label="Vault details">
+        <small>Stellar testnet · Local signing</small>
+        <h1>Recovery vault</h1>
+        {vault && (
+          <section aria-label="Vault status">
+            <div className="vault-state">
+              <h2>
+                {vault.paidTo
+                  ? "Paid"
+                  : vault.cutoff
+                    ? "Frozen"
+                    : vault.deposited
+                      ? "Deposit confirmed"
+                      : "Ready for deposit"}
+              </h2>
+              <strong>{vault.deposited ? "1 test XLM" : "No deposit"}</strong>
+            </div>
+          </section>
+        )}
+      </section>
+      {vault && (
+        <section
+          className="vault-summary vault-information"
+          aria-label="Ledger and contract details"
+        >
+          <dl>
+            <dt>Seal ledger</dt>
+            <dd>{vault.seal.toLocaleString("en-US")}</dd>
+            <dt>Freeze ledger</dt>
+            <dd>{vault.cutoff?.toLocaleString("en-US") ?? "Open"}</dd>
+          </dl>
+          {vault.cutoff && !vault.paidTo && vault.seal < vault.cutoff && (
+            <p className="vault-qualified">
+              The key was sealed before the freeze. Use the matching backup to
+              prove ownership.
+            </p>
+          )}
+          <p className="vault-contract">
+            Vault contract<code>{vault.id}</code>
+          </p>
+          <div className="vault-actions">
+            <Copy label="Copy vault address" value={vault.id} />
+            <a
+              className="link"
+              href={explorer + "/contract/" + vault.id}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Verify contract ↗
+            </a>
+          </div>
+          <details className="vault-identifiers">
+            <summary>Owner and fee payer</summary>
+            <p>
+              Original owner<code>{vault.owner}</code>
+            </p>
+            {payer && (
+              <p>
+                Varial fee payer<code>{payer}</code>
+              </p>
+            )}
+          </details>
+          {vault.paidTo && (
+            <p>
+              Paid to<code>{vault.paidTo}</code>
+            </p>
+          )}
+        </section>
+      )}
+      <div className="vault-operation">
+        {payer && !vault && (
           <p>
             Varial fee payer<code>{payer}</code>
           </p>
         )}
-        {vault && (
-          <section aria-label="Vault status">
-            <h2>
-              {vault.paidTo
-                ? "Paid"
-                : vault.cutoff
-                  ? "Frozen"
-                  : vault.deposited
-                    ? "Deposit confirmed"
-                    : "Ready for deposit"}
-            </h2>
-            <p>
-              Vault contract<code>{vault.id}</code>
-            </p>
-            <Copy label="Copy vault address" value={vault.id} />
-            <p>
-              Original owner<code>{vault.owner}</code>
-            </p>
-            <dl>
-              <dt>Deposit</dt>
-              <dd>{vault.deposited ? "1 test XLM" : "None"}</dd>
-              <dt>Seal ledger</dt>
-              <dd>{vault.seal.toLocaleString("en-US")}</dd>
-              <dt>Freeze ledger</dt>
-              <dd>{vault.cutoff?.toLocaleString("en-US") ?? "Open"}</dd>
-            </dl>
-            {vault.paidTo && (
-              <p>
-                Paid to<code>{vault.paidTo}</code>
-              </p>
-            )}
-          </section>
-        )}
+        <output aria-live="polite">{message}</output>
         <fieldset disabled={busy}>
           {pending ? (
             <>
@@ -317,6 +354,14 @@ export default function Recovery() {
               }}
             >
               <h2>{labels[review.action]}</h2>
+              <p>
+                Fee payer<code>{payer}</code>
+              </p>
+              {vault && (
+                <p>
+                  Vault contract<code>{vault.id}</code>
+                </p>
+              )}
               {review.destination && (
                 <p>
                   Destination<code>{review.destination}</code>
@@ -426,14 +471,17 @@ export default function Recovery() {
                         run(() => prepare("claim", form));
                       }}
                     >
+                      <h2>Claim 1 test XLM</h2>
                       <p>
-                        Use the owner's backup. The connected Varial account
-                        pays the fee and may be a different account.
+                        Use the original owner’s backup. Varial pays the fee
+                        from the connected account.
                       </p>
                       <label>
                         Funded destination
                         <input
                           name="destination"
+                          placeholder="G... testnet address"
+                          maxLength={56}
                           required
                           autoComplete="off"
                           spellCheck={false}
@@ -463,24 +511,26 @@ export default function Recovery() {
                     </form>
                   )
                 ))}
-              <button
-                type="button"
-                className="link"
-                onClick={() => run(() => open(vault.owner, vault.id))}
-              >
-                Refresh vault
-              </button>
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  setVault(null);
-                  setReceipt("");
-                  say("");
-                }}
-              >
-                Change vault
-              </button>
+              <div className="vault-actions">
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => run(() => open(vault.owner, vault.id))}
+                >
+                  Refresh vault
+                </button>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    setVault(null);
+                    setReceipt("");
+                    say("");
+                  }}
+                >
+                  Change vault
+                </button>
+              </div>
             </>
           )}
         </fieldset>
@@ -493,8 +543,7 @@ export default function Recovery() {
             View transaction on Stellar Expert ↗
           </a>
         )}
-      </>
-      <output aria-live="polite">{message}</output>
+      </div>
     </div>
   );
 }

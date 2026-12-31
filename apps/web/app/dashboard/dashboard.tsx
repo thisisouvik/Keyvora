@@ -286,29 +286,32 @@ function Registry({
         className="dash-card proof"
         hidden={view !== "Overview" && view !== "Key details"}
       >
-        <h2>Key details</h2>
-        {live && (
-          <div className="proof-steps">
-            <span data-done={!!record}>
-              {record ? "Key bound" : "Binding required"}
-            </span>
-            <span data-done={!!seal}>
-              {seal ? "Proof sealed" : "Seal required"}
-            </span>
-            {record && <span>Backup access unknown</span>}
-          </div>
-        )}
+        <div className="dash-actions">
+          <h2>Key details</h2>
+          {record && (
+            <span className="key-revision">Revision {record.revision}</span>
+          )}
+        </div>
         {record ? (
           <>
             <dl>
-              <dt>Revision</dt>
-              <dd>{record.revision}</dd>
-              <Ledger label="Bound" stamp={record.details.bound} />
-              {seal && <Ledger label="Sealed" stamp={seal} />}
+              <dt className="revision-entry">Revision</dt>
+              <dd className="revision-entry">{record.revision}</dd>
+              <Ledger label="Key bound" stamp={record.details.bound} />
+              {seal && <Ledger label="Proof sealed" stamp={seal} />}
             </dl>
-            <small>Backup fingerprint · ML-DSA-65 commitment</small>
-            <code>{record.commitment}</code>
-            <CopyValue label="Copy commitment" value={record.commitment} />
+            <div className="key-fingerprint">
+              <div className="dash-actions">
+                <small>Backup fingerprint</small>
+                <CopyValue label="Copy fingerprint" value={record.commitment} />
+              </div>
+              <code>{record.commitment}</code>
+            </div>
+            <p className="key-hint">
+              {seal
+                ? "Restore the backup to confirm you still have access."
+                : "The key is bound. Restore the backup to finish sealing."}
+            </p>
             {!example && seal && walletName === "Varial" && local && (
               <a className="link" href="/recovery">
                 Open recovery vault →
@@ -333,6 +336,7 @@ function Registry({
           address={address}
           contract={contract}
           head={live?.ledger}
+          milestones={record?.details}
         />
         <a
           className="link"

@@ -79,9 +79,6 @@
 .position-totals small {
   text-transform: capitalize;
 }
-.proof-steps {
-  flex-wrap: wrap;
-}
 .position-totals div:first-child strong {
   color: var(--accent);
 }

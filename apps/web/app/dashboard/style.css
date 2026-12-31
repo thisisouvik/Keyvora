@@ -186,34 +186,128 @@
 .overview p {
   font-size: 14px;
 }
-.proof-steps {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 20px 0;
+.dash-grid > .proof,
+.dash-grid > .activity {
+  align-self: start;
+  min-width: 0;
+  padding: clamp(18px, 2vw, 26px);
 }
-.proof-steps span {
+.proof h2,
+.activity h3 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 540;
+  letter-spacing: -0.035em;
+}
+.key-revision {
   font-size: 13px;
-  background: var(--dash-step);
-  padding: 7px 12px;
-  border-radius: 7px;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  border-radius: 8px;
 }
-.proof-steps span[data-done="true"] {
+.proof dl {
+  margin: 18px 0;
+  gap: 14px 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.proof dt:not(.revision-entry) {
   color: var(--dash-success);
-  background: var(--dash-verified);
+  font-size: 14px;
+  font-weight: 520;
 }
-.proof-steps span[data-done="true"]::before {
-  content: "\2713\00a0";
+.proof dt:not(.revision-entry)::before {
+  content: "✓";
+  margin-right: 7px;
 }
-.proof code {
+.proof .revision-entry {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.proof dd time {
+  margin-top: 3px;
+  font: 12px / 1.4 var(--sans);
+}
+.key-fingerprint {
+  background: var(--dash-field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px 12px;
+}
+.key-fingerprint code {
+  font-size: 12px;
   word-break: break-all;
+  line-height: 1.5;
+}
+.proof .key-hint,
+.registry-fallback p {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.activity .history output {
+  display: block;
+  margin: 12px 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.activity .history details:last-of-type,
+.registry-fallback {
+  border-bottom: 1px solid var(--line);
+}
+.registry-milestone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  font-size: 14px;
+}
+.registry-milestone:first-of-type {
+  margin-top: 16px;
+}
+.registry-milestone time {
+  grid-column: 1 / -1;
+  font: 12px var(--sans);
+}
+.activity .history summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+}
+.activity .history summary::after {
+  content: "+";
+  color: var(--accent);
+  font-size: 18px;
+}
+.activity .history details[open] summary::after {
+  content: "−";
+}
+.activity .history details[open] {
+  padding-bottom: 12px;
+}
+.activity .history details[open] code {
+  font-size: 12px;
+  word-break: break-all;
+}
+.activity .history .pager:empty {
+  display: none;
+}
+.activity > .link {
+  margin-top: 6px;
 }
 .dash-card .history {
   margin-bottom: 12px;
 }
 .event-row {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   width: 100%;
@@ -223,9 +317,25 @@
 .event-row strong {
   font-weight: 550;
   color: var(--paper);
+  font-size: 15px;
+  grid-column: 1;
+}
+.event-row span:first-of-type {
+  grid-column: 1;
+  grid-row: 2;
+}
+.event-row span:last-of-type {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  color: var(--paper);
 }
 .dashboard .event-row time {
   font-size: 12px;
+  grid-column: 2;
+  grid-row: 2;
+  text-align: right;
+  font-family: var(--sans);
 }
 .guide ol {
   padding: 0;
@@ -282,10 +392,6 @@
 @media (max-width: 1010px) {
   .event-row {
     grid-template-columns: 1fr 1fr;
-  }
-  .event-row time,
-  .event-row span:first-of-type {
-    text-align: right;
   }
   .overview {
     gap: 16px;
@@ -431,10 +537,34 @@
   margin: 18px 0 8px;
   max-width: 630px;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1040px) {
   .dash-grid,
   .dash-welcome {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .proof dl {
+    grid-template-columns: 1fr;
+  }
+  .proof dd {
+    text-align: left;
+  }
+  .event-row strong {
+    font-size: 14px;
+  }
+  .event-row span:last-of-type {
+    font-size: 12px;
+  }
+  .dashboard .event-row time {
+    font-size: 11px;
+  }
+  .dash-grid > .activity,
+  .dash-grid > .proof {
+    padding: 16px;
+  }
+  .key-fingerprint {
+    padding-inline: 10px;
   }
 }
 @media (max-width: 920px) {
