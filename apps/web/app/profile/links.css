@@ -1,0 +1,36 @@
+.link-manager {
+  padding: 20px 0;
+  border-block: 1px solid #383832;
+}
+.link-manager h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+.link-manager code {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--paper);
+  margin-block: 8px;
+}
+.link-manager strong,
+.linked-address {
+  display: block;
+  margin-top: 14px;
+}
+.link-manager p:not(:empty) {
+  margin-block: 8px;
+}
+.link-manager button + button {
+  margin-left: 12px;
+}
+.link-manager summary {
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.link-manager a {
+  color: var(--accent);
+}

@@ -230,3 +230,21 @@
     transition: none;
   }
 }
+
+.profile-content .identity {
+  padding-block: 16px 6px;
+}
+.profile-content .email-verification {
+  margin-bottom: 16px;
+}
+.profile-content .email-verification form {
+  margin-top: 8px;
+}
+.profile-content details summary {
+  cursor: pointer;
+  padding-block: 12px;
+  color: var(--muted);
+}
+.profile-content .identity span {
+  margin-top: 4px;
+}

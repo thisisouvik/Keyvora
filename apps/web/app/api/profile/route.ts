@@ -1,3 +1,4 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createNeonAuth } from "@neon/auth/next/server";
 import { throttle } from "../v1/limits";
 
@@ -54,6 +55,61 @@ async function profile(request: Request) {
     const body = await request.json().catch(() => null);
     if (!body) return fail(400, "invalid");
     const { action, password, code } = body;
+    if (action === "wallet") {
+      const { data, error } = await auth.getSession({
+        query: { disableCookieCache: "true" },
+      });
+      if (error || !data?.user?.id || !data.session?.id)
+        return fail(401, "signed_out");
+      const local = allowed === "http://localhost:3117";
+      const token = process.env.KEYVORA_LINK_TOKEN;
+      if (local && !token) return fail(503, "unavailable");
+      const options: RequestInit = {
+        method: "POST",
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(20000),
+        headers: local
+          ? {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            }
+          : { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: data.user.id,
+          session: data.session.id,
+          action: body.operation,
+          address: body.address,
+          signed: body.signed,
+        }),
+      };
+      const upstream = local
+        ? await fetch("http://127.0.0.1:3118/", options)
+        : await (
+            getCloudflareContext().env as unknown as {
+              LINKS: { fetch: typeof fetch };
+            }
+          ).LINKS.fetch("https://links.internal/", options);
+      return reply(upstream.status, await upstream.json());
+    }
+    if (action === "delete") {
+      if (typeof password !== "string" || !password || password.length > 128)
+        return fail(400, "invalid");
+      const { data } = await auth.getSession({
+        query: { disableCookieCache: "true" },
+      });
+      if (!data?.user) return fail(401, "signed_out");
+      const result = await auth.deleteUser({ password });
+      if (result.error) {
+        return fail(400, "deletion");
+      }
+      const session = await auth.getSession({
+        query: { disableCookieCache: "true" },
+      });
+      return session.error || session.data?.user
+        ? fail(409, "deletion")
+        : reply(200, { ok: true });
+    }
     if (action === "logout") {
       const result = await auth.signOut();
       return result.error ? fail(503, "unavailable") : reply(200, { ok: true });
@@ -74,6 +130,7 @@ async function profile(request: Request) {
               email,
               type: "email-verification",
             });
+      if (result.error?.status === 429) return fail(429, "rate_limited");
       return result.error ? fail(400, "code") : reply(200, { ok: true });
     }
     if (

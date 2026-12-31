@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import WalletLinks from "./wallet-links";
 
 type User = { name: string; email: string; verified: boolean };
 type Action = "signup" | "login" | "verify" | "send" | "logout";
@@ -24,6 +25,7 @@ async function current() {
 }
 
 export default function Profile() {
+  const channelRef = useRef<BroadcastChannel | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [mode, setMode] = useState<"signup" | "login" | "verify">("signup");
   const [pending, setPending] = useState<Action>();
@@ -32,9 +34,13 @@ export default function Profile() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(true);
   const [message, say] = useState("");
+  const [sent, setSent] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let active = true;
+    const channel = new BroadcastChannel("keyvora-profile");
+    channelRef.current = channel;
+    channel.onmessage = () => location.reload();
     current()
       .then((u) => {
         if (active) {
@@ -49,11 +55,13 @@ export default function Profile() {
         if (active) setBusy(false);
       });
     return () => {
+      channel.close();
       active = false;
     };
   }, []);
   async function submit(action: Action, value?: string) {
     if (busy) return;
+    let accepted = false;
     setPending(action);
     setBusy(true);
     say("");
@@ -64,7 +72,7 @@ export default function Profile() {
         body: JSON.stringify({
           action,
           name: action === "signup" ? name.trim() : undefined,
-          email: action === "logout" ? undefined : email,
+          email: action === "logout" ? undefined : (user?.email ?? email),
           password: ["signup", "login"].includes(action) ? value : undefined,
           code: action === "verify" ? value : undefined,
         }),
@@ -77,6 +85,16 @@ export default function Profile() {
         return;
       }
       if (!res.ok) {
+        if (action === "send" || action === "verify") {
+          say(
+            res.status === 429
+              ? notices.rate_limited
+              : action === "send"
+                ? "Could not send the code. Try again in a minute."
+                : "Check the six-digit code or request a new one.",
+          );
+          return;
+        }
         say(
           result.error === "denied" && action === "signup"
             ? "We couldn’t create your account. If you’ve already registered, sign in with this email."
@@ -85,9 +103,13 @@ export default function Profile() {
         return;
       }
       if (action === "send") {
+        setSent(true);
         say("Check your inbox for a verification code.");
         return;
       }
+      accepted = true;
+      setSent(false);
+      channelRef.current?.postMessage("changed");
       if (action === "logout") {
         setName("");
         setUser(null);
@@ -115,14 +137,22 @@ export default function Profile() {
       } else {
         setMode("login");
         setEmail(session.email);
+        if (action === "verify" && !session.verified) {
+          setSent(true);
+          say("Verification pending. Refresh to check your email status.");
+        }
       }
     } catch {
-      say(notices.unavailable);
+      say(
+        accepted
+          ? "Your request went through. Refresh to check your session."
+          : "Connection interrupted. Try again or open the dashboard.",
+      );
     } finally {
       setBusy(false);
     }
   }
-  const verifying = mode === "verify";
+  const verifying = mode === "verify" && !user;
   const signup = mode === "signup" && !user;
   const title = verifying
     ? "Verify email"
@@ -161,6 +191,7 @@ export default function Profile() {
         </div>
       )}
       {verifying && <p>Enter the six-digit code sent to your email.</p>}
+
       {ready && (!user || verifying) && (
         <form
           key={mode}
@@ -283,18 +314,103 @@ export default function Profile() {
           )}
         </form>
       )}
-      {user && !user.verified && !verifying && (
-        <button
-          className="primary"
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            changeMode("verify");
-            setEmail(user.email);
-          }}
-        >
-          Verify email
-        </button>
+      {user && !user.verified && (
+        <div className="email-verification">
+          {!sent ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setEmail(user.email);
+                void submit("send");
+              }}
+            >
+              Send verification code
+            </button>
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const code = String(
+                  new FormData(event.currentTarget).get("otp"),
+                );
+                void submit("verify", code);
+              }}
+            >
+              <label>
+                Six-digit email code
+                <input
+                  name="otp"
+                  required
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                />
+              </label>
+              <button className="primary" type="submit" disabled={busy}>
+                Verify email
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => submit("send")}
+              >
+                Resend code
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+      {user && message && <p role="status">{message}</p>}
+      {user && <WalletLinks key={user.email} />}
+      {user && !verifying && (
+        <details>
+          <summary>Delete profile</summary>
+          <p>
+            This permanently removes your profile and linked addresses. Your
+            Stellar deposits stay on-chain.
+          </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const password = new FormData(form).get("password");
+              form.reset();
+              setBusy(true);
+              say("");
+              try {
+                const response = await fetch("/api/profile", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "delete", password }),
+                });
+                if (!response.ok) throw Error();
+                channelRef.current?.postMessage("changed");
+                location.reload();
+              } catch {
+                say(
+                  "Deletion could not be confirmed. Check your password or contact the administrator.",
+                );
+                setBusy(false);
+              }
+            }}
+          >
+            <label>
+              Current password
+              <input
+                required
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                maxLength={128}
+              />
+            </label>
+            <button disabled={busy} type="submit" className="secondary">
+              Permanently delete my profile
+            </button>
+          </form>
+        </details>
       )}
       {user && !verifying && (
         <a className="secondary" href="/dashboard">
@@ -318,7 +434,9 @@ export default function Profile() {
             : pending === mode
               ? ""
               : working[pending]
-          : message}
+          : user
+            ? ""
+            : user ? "" : message}
       </p>
       {!ready && !busy && (
         <button

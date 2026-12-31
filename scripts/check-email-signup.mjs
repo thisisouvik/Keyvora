@@ -74,11 +74,8 @@ try {
     (await page.getByText("Email unverified", { exact: true }).isVisible())
   ) {
     stage = "verification";
-    if (
-      (await button("Verify email").isVisible()) &&
-      !(await page.getByLabel("Verification code").isVisible())
-    )
-      await button("Verify email").click();
+    if (await button("Send verification code").isVisible())
+      await button("Send verification code").click();
     console.log(
       "Verification required. Complete the email code step in the open Chrome window.",
     );

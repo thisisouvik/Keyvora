@@ -4,6 +4,7 @@
     "VAULT_DISCOVERY": "enabled",
     "KEYVORA_AUTH_ORIGIN": "https://keyvora-preview.souvikmandals10.workers.dev"
   },
+  "services": [{"binding":"LINKS","service":"keyvora-links"}],
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-27",
   "compatibility_flags": [
