@@ -2,7 +2,16 @@
 import { useCallback, useEffect, useState } from "react";
 import "./links.css";
 
-type Link = { address: string; verified_at: string };
+type Link = { address: string; verified_at: string; subscribed: boolean };
+type Message = {
+  address: string;
+  kind: string;
+  ledger: number;
+  tx: string;
+  read_at: string | null;
+  event_id: string;
+  contract: string;
+};
 async function request(operation: string, address?: string, signed?: string) {
   const response = await fetch("/api/profile", {
     method: "POST",
@@ -30,6 +39,8 @@ async function request(operation: string, address?: string, signed?: string) {
   return response.json();
 }
 export default function WalletLinks() {
+  const [coverage, setCoverage] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
   const [links, setLinks] = useState<Link[]>();
   const [address, select] = useState("");
   const [busy, work] = useState(false);
@@ -37,7 +48,34 @@ export default function WalletLinks() {
   const [remove, confirm] = useState("");
   const [local, enable] = useState(false);
   const refresh = useCallback(async () => {
-    setLinks((await request("list")).links);
+    const list: Link[] = (await request("list")).links;
+    setLinks(list);
+    if (!list.some((link) => link.subscribed)) {
+      setMessages([]);
+      setCoverage("");
+      return;
+    }
+    const { messages } = await request("inbox");
+    setMessages(messages);
+    try {
+      const response = await fetch("/api/v1/health", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) throw Error();
+      const health = await response.json();
+      if (health.network !== "testnet" || !Array.isArray(health.streams))
+        throw Error();
+      setCoverage(
+        health.streams.some((stream: { gap: boolean }) => stream.gap)
+          ? "History has a gap. Some alerts may be missing."
+          : health.degraded
+            ? "History is delayed. Recent alerts may arrive later."
+            : "",
+      );
+    } catch {
+      setCoverage("Index status unavailable. Check again with Refresh links.");
+    }
   }, []);
   useEffect(() => {
     if (
@@ -135,9 +173,85 @@ export default function WalletLinks() {
             Verified {new Date(link.verified_at).toLocaleDateString()}
           </strong>
           <code>{link.address}</code>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                if (
+                  link.subscribed &&
+                  !window.confirm(
+                    "Stop alerts and clear the inbox for this wallet?",
+                  )
+                )
+                  return;
+                await request(
+                  link.subscribed ? "unsubscribe" : "subscribe",
+                  link.address,
+                );
+                await refresh();
+                say(
+                  link.subscribed
+                    ? "Alerts stopped."
+                    : "New testnet events will appear in your inbox.",
+                );
+              })
+            }
+          >
+            {link.subscribed ? "Stop alerts" : "Enable in-app alerts"}
+          </button>
+          {link.subscribed && (
+            <details>
+              <summary>
+                Inbox (
+                {
+                  messages.filter(
+                    (m) => m.address === link.address && !m.read_at,
+                  ).length
+                }{" "}
+                unread)
+              </summary>
+              <p>Latest 50 events across linked wallets. {coverage}</p>
+              {messages
+                .filter((m) => m.address === link.address)
+                .map((m) => (
+                  <div key={m.contract + m.event_id}>
+                    <a
+                      href={
+                        "https://stellar.expert/explorer/testnet/tx/" + m.tx
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {m.read_at ? "" : "New · "}
+                      {m.kind} · Ledger {m.ledger}
+                    </a>
+                  </div>
+                ))}
+              {messages.some(
+                (m) => m.address === link.address && !m.read_at,
+              ) && (
+                <button
+                  disabled={busy}
+                  type="button"
+                  onClick={() =>
+                    run(async () => {
+                      await request("read", link.address);
+                      await refresh();
+                    })
+                  }
+                >
+                  Mark all read
+                </button>
+              )}
+            </details>
+          )}
           {remove === link.address ? (
             <>
-              <p>Remove this link? Your vaults and keys stay unchanged.</p>
+              <p>
+                Remove this link and its alerts? Your vaults and keys stay
+                unchanged.
+              </p>
               <button
                 disabled={busy}
                 type="button"

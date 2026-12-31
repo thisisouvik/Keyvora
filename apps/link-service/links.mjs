@@ -49,14 +49,46 @@ export function createLinks(url, domain, serverKey, ttl = 180) {
       sql`select requested_at from keyvora_private.deletion_requests`,
     );
     if (pending.length) return reply(409, { pending: true });
+    if (action === "inbox") {
+      const messages = await scoped(
+        sql`select address,kind,ledger,tx,contract,event_id,read_at from keyvora_private.inbox order by ledger desc,event_id desc limit 50`,
+      );
+      return reply(200, { messages });
+    }
     if (action === "list") {
       const links = await scoped(
-        sql`select address,verified_at from keyvora_private.links order by verified_at desc`,
+        sql`select l.address,l.verified_at,s.baseline is not null as subscribed from keyvora_private.links l left join keyvora_private.subscriptions s on s.address=l.address order by l.verified_at desc`,
       );
       return reply(200, { links });
     }
     if (typeof address !== "string" || !StrKey.isValidEd25519PublicKey(address))
       return reply(400);
+    if (action === "subscribe") {
+      const response = await fetch(
+        "https://horizon-testnet.stellar.org/ledgers?order=desc&limit=1",
+        { signal: AbortSignal.timeout(9000), redirect: "error" },
+      );
+      if (!response.ok) return reply(503);
+      const baseline = (await response.json())._embedded.records[0].sequence;
+      if (!Number.isSafeInteger(baseline) || baseline < 1) return reply(503);
+      const rows =
+        await scoped(sql`insert into keyvora_private.subscriptions(address,owner,baseline)
+        select address,owner,${baseline} from keyvora_private.links where address=${address}
+        on conflict do nothing returning address`);
+      return reply(rows.length ? 200 : 409);
+    }
+    if (action === "unsubscribe") {
+      await scoped(
+        sql`delete from keyvora_private.subscriptions where address=${address}`,
+      );
+      return reply(200);
+    }
+    if (action === "read") {
+      await scoped(
+        sql`update keyvora_private.inbox set read_at=now() where address=${address} and read_at is null`,
+      );
+      return reply(200);
+    }
     if (action === "unlink") {
       const rows = await scoped(
         sql`delete from keyvora_private.challenges where address=${address}`,
